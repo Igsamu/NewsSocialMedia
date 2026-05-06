@@ -1,0 +1,27 @@
+<div id="rss-selector">
+    <!-- Botón de cambio de tema -->
+    <app-theme-toggle></app-theme-toggle>
+
+    <img src="favicon.png" alt="Logo de la App" class="main-logo">
+
+    <div class="box-container">
+        <h2>Tus Fuentes de Noticias</h2>
+        <p class="subtitle">Selecciona las fuentes que quieres en tu feed:</p>
+
+        <div class="rss-list">
+            @for (rss of rssList; track rss.medio) {
+                <label class="rss-item" [class.selected]="rss.seleccionado">
+                    <input type="checkbox" [(ngModel)]="rss.seleccionado" class="hidden-checkbox">
+                    <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">                
+                    <span>{{ rss.medio }}</span>                
+                </label>
+            } @empty {
+                <p class="subtitle">No hay fuentes disponibles.</p>
+            }
+        </div>
+
+        <button type="button" (click)="guardarSeleccion()" [disabled]="rssList.length === 0">
+            Guardar fuentes
+        </button>
+    </div>
+</div>

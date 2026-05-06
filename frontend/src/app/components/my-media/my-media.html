@@ -1,0 +1,46 @@
+<div class="config-container">
+  <div class="config-header">
+    <h2>Configurar mis Fuentes</h2>
+    <p>Personaliza las noticias que aparecen en tu feed principal.</p>
+  </div>
+
+  <div class="search-box">
+    <input 
+      type="text" 
+      placeholder="Buscar fuente..." 
+      [ngModel]="busqueda()" 
+      (ngModelChange)="busqueda.set($event)"
+    >
+  </div>
+
+  @if (loading()) {
+    <div class="loading-spinner">Cargando fuentes...</div>
+  } @else {
+    <div class="rss-grid">
+      @for (rss of rssFiltrados(); track rss.id) {
+        <button 
+          type="button"
+          class="rss-card" 
+          [class.selected]="rss.seleccionado"
+          (click)="toggleSeleccion(rss.id)"
+          [attr.aria-pressed]="rss.seleccionado"
+        >
+          <div class="selection-indicator">
+            @if (rss.seleccionado) { <span class="check">✓</span> }
+          </div>
+          
+          <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">
+          <span class="rss-name">{{ rss.medio }}</span>
+        </button>
+      } @empty {
+        <p class="no-results">No se encontraron fuentes para "{{ busqueda() }}"</p>
+      }
+    </div>
+
+    <div class="save-container">
+      <button class="btn-save-integrated" (click)="guardar()">
+        Guardar cambios
+      </button>
+    </div>
+  }
+</div>

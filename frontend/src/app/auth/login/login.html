@@ -1,0 +1,14 @@
+<div id="login">
+    <app-theme-toggle></app-theme-toggle>
+    <img src="/favicon.png" alt="Login">
+    <form>
+        <p>Correo</p>
+        <input type="text" name="correo" [(ngModel)]="correo">
+
+        <p>Contraseña</p> 
+        <input type="password" name="password" [(ngModel)]="password">
+
+        <button type="button" (click)="login()">Iniciar sesión</button>
+    </form>
+    <a routerLink="/register">¿No tienes cuenta? Regístrate</a>
+</div>

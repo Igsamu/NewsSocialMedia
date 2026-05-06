@@ -1,0 +1,39 @@
+:root {
+  --bg-color: #15202b;
+  --bg-input: #0b141d;
+  --bg-card: #1c2732;
+  --text-primary: #ffffff;
+  --text-secondary: #8899a6;
+  --border-color: #38444d;
+  --accent-color: #1d9bf0;
+  --btn-edit-bg: #273340;
+  --btn-edit-border: #536471;
+  --hover-bg: rgba(29, 155, 240, 0.1);
+}
+
+body.light-theme {
+  --bg-color: #ffffff;
+  --bg-input: #f7f9f9;
+  --bg-card: #ffffff;
+  --text-primary: #0f1419;
+  --text-secondary: #536471;
+  --border-color: #cfd9de;   
+  --btn-edit-bg: #eff3f4;
+  --btn-edit-border: #cfd9de;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.5);
+}
+
+body.light-theme ::-webkit-calendar-picker-indicator {
+  filter: invert(0) brightness(1);
+}

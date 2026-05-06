@@ -1,0 +1,124 @@
+.feed-list {
+  width: 100%;
+  margin: 0;
+  background-color: transparent;
+}
+
+.noticia-card {
+  width: 100%;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.noticia-card:hover {
+  background-color: var(--hover-bg);
+}
+
+.noticia-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.source-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.source-info:hover .medio-tag {
+  text-decoration: underline;
+}
+
+.mini-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.medio-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.fecha-tag {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.fecha-tag::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--text-secondary);
+  font-weight: bold;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-primary);
+  word-wrap: break-word;
+  width: 100%;
+}
+
+.read-more-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  /* Usamos el color de acento de la marca */
+  color: var(--accent-color);
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  width: fit-content;
+  transition: filter 0.2s;
+}
+
+.read-more-btn:hover {
+  text-decoration: underline;
+  filter: brightness(1.2);
+}
+
+.loading-box {
+  width: 100%;
+  padding: 80px 0;
+  text-align: center;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+.no-news {
+  width: 100%;
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,193 @@
+const express = require("express");
+const cors = require("cors");
+const router = express.Router();
+const pool = require("../db");
+const bcrypt = require("bcrypt");
+
+// Actualizar datos del usuario
+router.put("/update-user", async (req, res) => {
+  const { id, nombre, nick, correo, password, fecha_nacimiento } = req.body;
+  try {
+    let query =
+      "UPDATE usuarios SET nombre = ?, nick = ?, correo = ?, fecha_nacimiento = ?";
+    let params = [nombre, nick, correo, fecha_nacimiento];
+
+    if (password && password.trim() !== "") {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      query += ", password = ?";
+      params.push(hashedPassword);
+    }
+
+    query += " WHERE id = ?";
+    params.push(id);
+
+    await pool.execute(query, params);
+    res.json({ message: "Perfil actualizado correctamente" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al actualizar el perfil" });
+  }
+});
+
+//Registro de usuario
+router.post("/register", async (req, res) => {
+  const { nombre, nick, password, correo, fechaNacimiento } = req.body;
+
+  try {
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const nickNormalizado = nick?.trim() || null;
+
+    const [result] = await pool.execute(
+      "INSERT INTO usuarios (nombre, nick, password, correo, fecha_nacimiento) VALUES (?, ?, ?, ?, ?)",
+      [nombre, nickNormalizado, hashedPassword, correo, fechaNacimiento],
+    );
+
+    res.json({
+      message: "Usuario registrado exitosamente",
+      userId: result.insertId,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al registrar el usuario" });
+  }
+});
+
+//Recuperar todos los datos de un usuario
+router.get("/user", async (req, res) => {
+  const { userId } = req.query;
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, nombre, nick, correo, fecha_nacimiento FROM usuarios WHERE id = ?",
+      [userId],
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "Usuario no encontrado" });
+    }
+    res.json({ user: rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al recuperar los datos del usuario" });
+  }
+});
+
+router.get("/nicks", async (req, res) => {
+  const { nick } = req.query;
+  try {
+    const [rows] = await pool.execute(
+      "SELECT nick FROM usuarios WHERE nick = ?",
+      [nick],
+    );
+    if (rows.length > 0) {
+      return res.json({ exists: true });
+    }
+    res.json({ exists: false });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al verificar el nick" });
+  }
+});
+
+//Ruta para comprobar si el correo existe
+router.get("/check-email", async (req, res) => {
+  const { correo } = req.query;
+  try {
+    const [rows] = await pool.execute(
+      "SELECT correo FROM usuarios WHERE correo = ?",
+      [correo],
+    );
+    if (rows.length > 0) {
+      return res.json({ exists: true });
+    }
+    res.json({ exists: false });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al verificar el correo" });
+  }
+});
+
+//Login de usuario
+router.post("/login", async (req, res) => {
+  const { correo, password } = req.body;
+  try {
+    const [rows] = await pool.execute(
+      "SELECT * FROM usuarios WHERE correo = ?",
+      [correo],
+    );
+    if (rows.length === 0) {
+      return res.status(400).json({ error: "Correo no registrado" });
+    }
+    const user = rows[0];
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      return res.status(400).json({ error: "Contraseña incorrecta" });
+    }
+    res.json({
+      message: "Login exitoso",
+      userId: user.id,
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Error al iniciar sesión" });
+    console.error("Error al iniciar sesión:", err);
+  }
+});
+
+//Añadir o actualizar RSS al usuario
+router.post("/add-rss", async (req, res) => {
+  const { userId, rssIds } = req.body;
+  try {
+    await pool.execute("DELETE FROM usuario_rss WHERE usuario_id = ?", [
+      userId,
+    ]);
+
+    if (rssIds && rssIds.length > 0) {
+      const queries = rssIds.map((rssId) =>
+        pool.execute(
+          "INSERT INTO usuario_rss (usuario_id, rss_id) VALUES (?, ?)",
+          [userId, rssId],
+        ),
+      );
+      await Promise.all(queries);
+    }
+
+    res.json({ message: "Fuentes actualizadas" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error en el servidor" });
+  }
+});
+
+//Obtener RSS
+router.get("/rss", async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      "SELECT id, medio, link, imagen, categorias FROM rss",
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "No hay fuentes" });
+    }
+    res.json({ rss: rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error en el servidor" });
+  }
+});
+
+//Obtener RSS del usuario
+router.get("/user-rss", async (req, res) => {
+  const { userId } = req.query;
+  try {
+    const [rows] = await pool.execute(
+      "SELECT r.id, r.medio, r.link, r.imagen, r.categorias FROM rss r JOIN usuario_rss ur ON r.id = ur.rss_id WHERE ur.usuario_id = ?",
+      [userId],
+    );
+    res.json({ rss: rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error en el servidor" });
+  }
+});
+
+
+
+module.exports = router;

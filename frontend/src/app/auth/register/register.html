@@ -1,0 +1,45 @@
+<div id="register">
+  <app-theme-toggle></app-theme-toggle>
+
+  <img src="/favicon.png" alt="Register">
+  
+  <form>
+    <p>Nombre</p>
+    <input type="text" name="nombre" [(ngModel)]="nombre">
+    
+    <p>Nick</p>
+    <input type="text" name="nick" [(ngModel)]="nick">
+    
+    <p>Fecha de nacimiento</p>
+    <input type="date" name="fechaNacimiento" [(ngModel)]="fechaNacimiento">
+    
+    @if (fechaNacimiento && !isValidDate(fechaNacimiento)) {
+      <span role="alert">La fecha de nacimiento no es válida</span>
+    }
+
+    <p>Correo</p>
+    <input type="text" name="correo" [(ngModel)]="correo">
+    
+    @if (correo && !isValidEmail(correo)) {
+      <span role="alert">El correo no es válido</span>
+    }
+
+    <p>Contraseña</p> 
+    <input type="password" name="password" [(ngModel)]="password">
+    
+    @if (password && !isValidPassword(password)) {
+      <span role="alert">La contraseña no es válida</span>
+    }
+
+    <p>Repita Contraseña</p>
+    <input type="password" name="confirmPassword" [(ngModel)]="confirmPassword">
+    
+    @if (confirmPassword && !isValidPasswordsMatch(password, confirmPassword)) {
+      <span role="alert">Las contraseñas no coinciden</span>
+    }
+
+    <button type="button" (click)="register()">Registrarse</button>
+  </form>
+
+  <a routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+</div>

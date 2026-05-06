@@ -1,0 +1,36 @@
+<div class="view-container">
+  <header class="view-header">
+    <div class="header-content">
+      @if (medioLogo()) {
+        <img [src]="medioLogo()" [alt]="medioNombre()" class="header-logo">
+      }
+      <div class="header-text">
+        <h2>{{ medioNombre() }}</h2>
+        <p class="news-count">{{ noticias().length }} noticias disponibles</p>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-box">
+      <div class="spinner"></div>
+    </div>
+  } @else {
+    <div class="feed">
+      @for (n of noticias(); track n.link) {
+        <article class="news-card">
+          <div class="meta">
+            <span class="source">{{ medioNombre() }}</span>
+            <span class="date">{{ n.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <h3 class="title">{{ n.titular }}</h3>
+          <button class="read-more-btn" (click)="verNoticia(n.link)">
+            Leer más
+          </button>
+        </article>
+      } @empty {
+        <div class="empty-state">No se encontraron noticias.</div>
+      }
+    </div>
+  }
+</div>

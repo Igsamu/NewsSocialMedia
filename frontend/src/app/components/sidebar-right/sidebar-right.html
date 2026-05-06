@@ -1,0 +1,32 @@
+<div class="sidebar-right">
+    <div class="suggested-rss">
+        <h3>Sugerencias</h3>
+        <ul>
+            @for (rss of sugeridos; track rss.id) {
+                <li [routerLink]="['/main/rss-view', rss.medio]" class="clickable-item">
+                    <img [src]="rss.imagen" class="mini-logo" alt="Logo del medio">
+                    <span class="medio-tag">{{ rss.medio }}</span>
+                </li>
+            } @empty {
+                <li class="empty-state">Estás suscrito a todos los medios disponibles.</li>
+            }
+        </ul>
+    </div>
+
+    <div class="who-is-matter">
+        <h3>Te puede interesar</h3>
+        <ul>
+            @for (noticia of noticiasAzar; track noticia.link) {
+                <li>
+                    <a [href]="noticia.link" target="_blank" class="azar-link">{{ noticia.titular }}</a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    @if (mostrarBoton) {
+        <button class="scroll-top" (click)="scrollToTop()" aria-label="Subir al inicio">
+            <span class="arrow">🠉</span>
+        </button>
+    }
+</div>

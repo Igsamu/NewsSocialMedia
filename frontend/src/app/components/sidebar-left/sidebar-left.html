@@ -1,0 +1,46 @@
+<div class="sidebar-container">
+  <div class="top-section">
+    <div class="logo">
+      <img src="logo.png" alt="Logo">
+    </div>
+
+    <nav class="nav-menu">
+      <a class="nav-item" routerLink="/main" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+        <span class="text">Inicio</span>
+      </a>
+
+      <a class="nav-item" routerLink="/main/explore" routerLinkActive="active">
+        <span class="text">Explorar</span>
+      </a>
+
+      <a class="nav-item" routerLink="/main/my-media" routerLinkActive="active">
+        <span class="text">Mis Medios</span>
+      </a>
+
+      <a class="nav-item" routerLink="/main/profile" routerLinkActive="active">
+        <span class="text">Perfil</span>
+      </a>
+
+      <a class="nav-item" routerLink="/login" (click)="logout()">
+        <span class="text">Salir</span>
+      </a>
+    </nav>
+  </div>
+
+  
+  <div class="user-info-section">
+    <div class="theme-toggle-wrapper">
+      <app-theme-toggle></app-theme-toggle>
+    </div>
+    @if (usuarioActivo()?.nombre) {
+    <div class="perfil-sidebar">
+      <p class="name">{{ usuarioActivo()?.nombre }}</p>
+      <p class="handle">@ {{ usuarioActivo()?.nick }}</p>
+    </div>
+    } @else {
+    <div class="loading-sidebar">
+      <span>Cargando perfil...</span>
+    </div>
+    }
+  </div>
+</div>

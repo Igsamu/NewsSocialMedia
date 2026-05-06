@@ -1,0 +1,70 @@
+#login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+  gap: 20px;
+  background-color: var(--bg-color);
+}
+
+#login img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+#login form {
+  background-color: var(--bg-card);
+  padding: 40px;
+  border-radius: 12px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+#login p {
+  margin: 0 0 5px 0;
+  color: var(--text-primary);
+}
+
+#login input {
+  margin-bottom: 15px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+}
+
+#login button {
+  padding: 10px;
+  font-size: 16px;
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+#login button:hover {
+  opacity: 0.9;
+}
+
+#login a {
+  margin-top: 15px;
+  text-align: center;
+  color: var(--accent-color);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+#login a:hover {
+  text-decoration: underline;
+}
