@@ -126,9 +126,11 @@ router.post("/login", async (req, res) => {
       userId: user.id,
     });
   } catch (err) {
-    res.status(500).json({ error: "Error al iniciar sesión" });
-    console.error("Error al iniciar sesión:", err);
-  }
+  console.error("--- ERROR CRÍTICO EN LOGIN ---");
+  console.error("Mensaje:", err.message);
+  console.error("Stack:", err.stack);
+  res.status(500).json({ error: "Error interno", detalle: err.message });
+}
 });
 
 //Añadir o actualizar RSS al usuario
