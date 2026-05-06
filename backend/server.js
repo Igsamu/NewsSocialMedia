@@ -53,6 +53,6 @@ app.use(cors({
   origin: 'https://news-social-media-c2jn.vercel.app/'
 }));
 
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, '0.0.0.0/0', () => {
   console.log(`Servidor escuchando en ${PORT}`);
 });
