@@ -50,6 +50,6 @@ app.get('/api/proxy-rss', async (req, res) => {
 // Rutas de usuario
 app.use('/api', userRoutes);
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor escuchando en ${PORT}`);
 });
