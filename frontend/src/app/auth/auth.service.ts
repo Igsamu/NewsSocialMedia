@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = 'https://newssocialmedia.onrender.com/api/users';
+  private readonly apiUrl = 'https://newssocialmedia.onrender.com/api';
 
   constructor(private readonly http: HttpClient) { }
 
