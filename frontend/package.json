@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "npm run clean && ng serve",
-    "build": "ng build",
+    "build": "ng build --configuration production --prerender false",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs",
