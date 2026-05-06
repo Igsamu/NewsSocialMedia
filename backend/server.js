@@ -5,7 +5,7 @@ const Parser = require('rss-parser'); // Importación arriba
 const userRoutes = require('./routes/user.routes');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Configuración de Parser fuera de la ruta para no recrearlo siempre
 const parser = new Parser({
@@ -51,5 +51,5 @@ app.get('/api/proxy-rss', async (req, res) => {
 app.use('/api', userRoutes);
 
 app.listen(PORT, () => {
-  console.log(`Servidor escuchando en http://localhost:${PORT}`);
+  console.log(`Servidor escuchando en ${PORT}`);
 });
