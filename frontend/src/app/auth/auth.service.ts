@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:3000/api';
+  private readonly apiUrl = 'https://newssocialmedia.onrender.com';
 
   constructor(private readonly http: HttpClient) { }
 
@@ -64,7 +64,7 @@ export class AuthService {
   }
 
   getFeedContent(rssUrl: string): Observable<string> {
-    return this.http.get(`http://localhost:3000/api/proxy-rss?url=${encodeURIComponent(rssUrl)}`, {
+    return this.http.get(`https://newssocialmedia.onrender.com/api/proxy-rss?url=${encodeURIComponent(rssUrl)}`, {
       responseType: 'text'
     });
   }
