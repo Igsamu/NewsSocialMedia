@@ -11,7 +11,7 @@ import { HttpClient } from '@angular/common/http';
 export class UserService {
     private userId: number | null = null;
     private currentUser: Usuario | null = null;
-    private readonly apiUrl = 'http://localhost:3000/api/user';
+    private readonly apiUrl = 'https://newssocialmedia.onrender.com/api/user';
 
     constructor(
         private readonly http: HttpClient,

@@ -39,7 +39,6 @@ export class RssMainView implements OnInit {
         this.medioLogo.set(fuente.imagen);
         this.authService.getFeedContent(fuente.link).subscribe({
           next: (xml: string) => {
-            // Verificación extra de seguridad para el servidor
             if (typeof DOMParser !== 'undefined') {
               const parser = new DOMParser();
               const xmlDoc = parser.parseFromString(xml, "text/xml");

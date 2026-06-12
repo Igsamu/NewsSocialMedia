@@ -31,7 +31,7 @@ export class Profile implements OnInit {
   }
 
   ngOnInit(): void {
-    // Dejamos vacío o para lógica que no dependa del DOM/Storage
+    // Vacío para que la lógica no dependa del DOM/Storage
   }
 
   cargarDatos(id: number) {

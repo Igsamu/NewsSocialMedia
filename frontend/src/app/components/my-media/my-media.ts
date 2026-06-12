@@ -21,7 +21,6 @@ export class MyMedia {
   loading = signal(true);
   userId: number | null = null;
 
-  // BUSCADOR ACTUALIZADO: Ahora busca en 'medio' y en 'categorias'
   rssFiltrados = computed(() => {
     const term = this.busqueda().toLowerCase().trim();
     
@@ -29,7 +28,6 @@ export class MyMedia {
 
     return this.rssList().filter(rss => {
       const nombreMedio = (rss.medio || '').toLowerCase();
-      // Obtenemos las categorías de la nueva columna de tu BD
       const categorias = (rss.categorias || '').toLowerCase();
       
       return nombreMedio.includes(term) || categorias.includes(term);
@@ -56,7 +54,6 @@ export class MyMedia {
       usuario: this.authService.getUserRss(this.userId)
     }).subscribe({
       next: (res: any) => {
-        // Asegúrate de que tu Backend ahora envíe la columna 'categorias'
         const todas = res.todas?.rss || res.todas || [];
         const usuario = res.usuario?.rss || res.usuario || [];
 
