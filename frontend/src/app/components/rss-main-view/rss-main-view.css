@@ -6,7 +6,6 @@
 .view-header {
   padding: 12px 20px;
   border-bottom: 1px solid var(--border-color);
-  /* Efecto de cristal translúcido para el modo oscuro/claro */
   backdrop-filter: blur(10px);
   background-color: var(--bg-main-alpha); 
   position: sticky;
@@ -26,7 +25,7 @@
   border-radius: 8px;
   object-fit: cover;
   border: 1px solid var(--border-color);
-  background-color: #fff; /* Fondo blanco para logos con transparencia */
+  background-color: #fff;
 }
 
 .header-text h2 {
