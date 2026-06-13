@@ -89,7 +89,6 @@ export class MyMedia {
 
     this.authService.setUserRss(this.userId, idsSeleccionados).subscribe({
       next: () => {
-        alert('Fuentes actualizadas');
         this.router.navigate(['/main']);
       },
       error: (err) => console.error('Error al guardar', err)

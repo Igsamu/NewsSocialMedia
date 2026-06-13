@@ -6,17 +6,17 @@
 
 .noticia-card {
   width: 100%;
-  padding: 16px 20px;
+  padding: 18px 20px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   transition: background-color 0.2s ease;
   box-sizing: border-box;
 }
 
 .noticia-card:hover {
-  background-color: var(--hover-bg);
+  background-color: rgba(255, 90, 0, 0.03);
 }
 
 .noticia-header {
@@ -34,13 +34,13 @@
 }
 
 .source-info:hover .medio-tag {
-  text-decoration: underline;
+  color: #FF5A00;
 }
 
 .mini-logo {
   width: 20px;
   height: 20px;
-  border-radius: 4px;
+  border-radius: 0px !important;
   object-fit: cover;
 }
 
@@ -49,6 +49,7 @@
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
 .fecha-tag {
@@ -79,20 +80,19 @@
   border: none;
   padding: 0;
   margin: 0;
-  /* Usamos el color de acento de la marca */
-  color: var(--accent-color);
+  color: #FF5A00;
   font-size: 14px;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   text-align: left;
   width: fit-content;
-  transition: filter 0.2s;
+  transition: color 0.2s ease;
 }
 
 .read-more-btn:hover {
+  color: #e04f00;
   text-decoration: underline;
-  filter: brightness(1.2);
 }
 
 .loading-box {
@@ -105,8 +105,8 @@
   width: 28px;
   height: 28px;
   border: 3px solid var(--border-color);
-  border-top-color: var(--accent-color);
-  border-radius: 50%;
+  border-top-color: #FF5A00;
+  border-radius: 0px !important;
   animation: spin 0.8s linear infinite;
   margin: 0 auto;
 }

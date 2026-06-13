@@ -1,7 +1,17 @@
 <div class="sidebar-container">
   <div class="top-section">
-    <div class="logo">
-      <img src="logo.png" alt="Logo">
+    <div class="logo-wrapper">
+      <!-- Añadido el nombre de la marca con máxima visibilidad -->
+      <h1 class="brand-name">Trenx</h1>
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-logo">
+        <path d="M 0 125 L 500 125 M 0 250 L 500 250 M 0 375 L 500 375 M 125 0 L 125 500 M 250 0 L 250 500 M 375 0 L 375 500" class="logo-grid" stroke-width="1.5" opacity="0.4"/>  
+        <g transform="translate(0, 5)">
+          <polygon points="100,160 400,160 360,210 140,210" class="logo-trapezoid"/>    
+          <polygon points="215,235 285,235 285,365 215,315" fill="#FF5A00"/>
+          <rect x="240" y="115" width="20" height="20" fill="#FF5A00"/>
+        </g>
+      </svg>
     </div>
 
     <nav class="nav-menu">
@@ -21,26 +31,28 @@
         <span class="text">Perfil</span>
       </a>
 
-      <a class="nav-item" routerLink="/login" (click)="logout()">
+      <a class="nav-item logout-item" routerLink="/login" (click)="logout()">
         <span class="text">Salir</span>
       </a>
     </nav>
   </div>
 
-  
-  <div class="user-info-section">
+  <div class="bottom-section">
     <div class="theme-toggle-wrapper">
       <app-theme-toggle></app-theme-toggle>
     </div>
-    @if (usuarioActivo()?.nombre) {
-    <div class="perfil-sidebar">
-      <p class="name">{{ usuarioActivo()?.nombre }}</p>
-      <p class="handle">@ {{ usuarioActivo()?.nick }}</p>
+    
+    <div class="user-info-wrapper">
+      @if (usuarioActivo(); as usuario) {
+        <div class="perfil-sidebar">
+          <p class="name">{{ usuario.nombre }}</p>
+          <p class="handle">@{{ usuario.nick }}</p>
+        </div>
+      } @else {
+        <div class="loading-sidebar">
+          <span>Cargando perfil...</span>
+        </div>
+      }
     </div>
-    } @else {
-    <div class="loading-sidebar">
-      <span>Cargando perfil...</span>
-    </div>
-    }
   </div>
 </div>

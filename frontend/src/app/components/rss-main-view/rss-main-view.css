@@ -1,10 +1,11 @@
 .view-container {
   width: 100%;
   color: var(--text-primary);
+  min-height: 100vh;
 }
 
 .view-header {
-  padding: 12px 20px;
+  padding: 15px 20px;
   border-bottom: 1px solid var(--border-color);
   backdrop-filter: blur(10px);
   background-color: var(--bg-main-alpha); 
@@ -16,29 +17,30 @@
 .header-content {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 16px;
 }
 
 .header-logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  object-fit: cover;
+  width: 44px;
+  height: 44px;
+  border-radius: 0px !important;
+  object-fit: contain;
   border: 1px solid var(--border-color);
-  background-color: #fff;
+  background-color: #ffffff;
 }
 
 .header-text h2 {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
   margin: 0;
   color: var(--text-primary);
+  letter-spacing: -0.5px;
 }
 
 .news-count {
   font-size: 13px;
   color: var(--text-secondary);
-  margin: 0;
+  margin: 2px 0 0 0;
 }
 
 .news-card {
@@ -46,24 +48,38 @@
   border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   transition: background-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .news-card:hover {
-  background-color: var(--hover-bg);
+  background-color: rgba(255, 90, 0, 0.03);
 }
 
 .meta {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   color: var(--text-secondary);
 }
 
+.source {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.date::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--text-secondary);
+  font-weight: bold;
+}
+
 .title {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   margin: 0;
   line-height: 1.4;
   color: var(--text-primary);
@@ -74,39 +90,40 @@
   background: none;
   border: none;
   padding: 0;
-  color: var(--accent-color);
+  color: #FF5A00;
   font-size: 14px;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   text-align: left;
   width: fit-content;
-  transition: filter 0.2s;
+  transition: color 0.2s ease;
 }
 
 .read-more-btn:hover {
+  color: #e04f00;
   text-decoration: underline;
-  filter: brightness(1.2);
 }
 
 .empty-state {
-  padding: 40px;
+  padding: 60px 20px;
   text-align: center;
   color: var(--text-secondary);
+  font-size: 15px;
 }
 
 .loading-box {
-  padding: 60px 0;
+  padding: 80px 0;
   text-align: center;
 }
 
 .spinner {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: 3px solid var(--border-color);
-  border-top-color: var(--accent-color);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+  border-top-color: #FF5A00;
+  border-radius: 0px !important;
+  animation: spin 0.8s linear infinite;
   margin: 0 auto;
 }
 

@@ -7,14 +7,16 @@
   <div class="search-box">
     <input 
       type="text" 
-      placeholder="Buscar fuente..." 
+      placeholder="Buscar fuente por nombre o categoría..." 
       [ngModel]="busqueda()" 
       (ngModelChange)="busqueda.set($event)"
     >
   </div>
 
   @if (loading()) {
-    <div class="loading-spinner">Cargando fuentes...</div>
+    <div class="loading-box">
+      <div class="spinner"></div>
+    </div>
   } @else {
     <div class="rss-grid">
       @for (rss of rssFiltrados(); track rss.id) {
@@ -33,7 +35,9 @@
           <span class="rss-name">{{ rss.medio }}</span>
         </button>
       } @empty {
-        <p class="no-results">No se encontraron fuentes para "{{ busqueda() }}"</p>
+        <div class="no-results">
+          No se encontraron fuentes para "{{ busqueda() }}"
+        </div>
       }
     </div>
 

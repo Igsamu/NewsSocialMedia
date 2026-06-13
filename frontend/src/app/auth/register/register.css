@@ -1,87 +1,192 @@
-#register {
+#register-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  flex-direction: column;
-  gap: 20px;
   background-color: var(--bg-color);
-  padding: 20px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  position: relative;
+  padding: 40px 20px;
+  transition: background-color 0.3s ease;
 }
 
-#register img {
-  width: 120px;
-  height: 120px;
-  object-fit: cover;
-  border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+.toggle-wrapper {
+  position: absolute;
+  top: 24px;
+  right: 24px;
 }
 
-#register form {
-  background-color: var(--bg-card);
+.register-box {
+  background-color: #111827;
   padding: 40px;
-  border-radius: 12px;
-  width: 320px;
+  border-radius: 0px !important;
+  width: 100%;
+  max-width: 400px;
   display: flex;
   flex-direction: column;
-  border: 1.5px solid var(--border-color);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border: 1px solid #FF5A00;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
-#register p {
-  margin: 0 0 5px 0;
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-#register input {
-  margin-bottom: 8px;
-  padding: 10px;
-  font-size: 16px;
-  border-radius: 6px;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-input);
-  color: var(--text-primary);
-}
-
-#register input:focus {
-  outline: none;
-  border-color: var(--accent-color);
-}
-
-#register button {
-  margin-top: 15px;
-  padding: 12px;
-  font-size: 16px;
-  background-color: var(--accent-color);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 700;
-  transition: opacity 0.2s;
-}
-
-#register button:hover {
-  opacity: 0.9;
-}
-
-#register a {
-  margin-top: 15px;
+.logo-area {
   text-align: center;
-  color: var(--accent-color);
-  text-decoration: none;
+  margin-bottom: 30px;
+}
+
+.brand-logo {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 24px;
+}
+
+.logo-bg {
+  fill: #090A0F;
+  transition: fill 0.3s ease;
+  rx: 0px !important;
+}
+
+.logo-grid {
+  stroke: #1E202B;
+  transition: stroke 0.3s ease;
+}
+
+.logo-trapezoid {
+  fill: #F8F9FA;
+  transition: fill 0.3s ease;
+}
+
+.logo-area h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  letter-spacing: -0.5px;
+}
+
+.logo-area .subtitle {
   font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
 }
 
-#register a:hover {
-  text-decoration: underline;
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
 }
 
-#register span[role="alert"] {
-  color: #f4212e;
+.input-group label {
   font-size: 13px;
-  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.input-group input {
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 0px !important;
+  border: 1px solid #374151;
+  background-color: #1f2937;
+  color: #f3f4f6;
+  transition: all 0.2s ease;
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: #FF5A00;
+  box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.12);
+}
+
+.field-error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 6px;
   font-weight: 500;
   display: block;
+}
+
+.error-banner {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  padding: 12px;
+  border-radius: 0px !important;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#register-container button {
+  width: 100%;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background-color: #FF5A00;
+  color: #ffffff;
+  border: none;
+  border-radius: 0px !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 10px;
+}
+
+#register-container button:hover {
+  background-color: #e04f00;
+  box-shadow: 0 4px 12px rgba(255, 90, 0, 0.2);
+}
+
+#register-container button:active {
+  transform: scale(0.98);
+}
+
+.login-link {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s ease;
+}
+
+.login-link:hover {
+  color: #FF5A00;
+}
+
+:host-context(.light-theme) .register-box,
+:host-context([data-theme="light"]) .register-box,
+:host-context(.light) .register-box {
+  background-color: #FFFFFF;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+}
+
+:host-context(.light-theme) .input-group input,
+:host-context([data-theme="light"]) .input-group input,
+:host-context(.light) .input-group input {
+  background-color: #F9FAFB;
+  border-color: #D1D5DB;
+  color: #111827;
+}
+
+:host-context(.light-theme) .logo-bg,
+:host-context([data-theme="light"]) .logo-bg,
+:host-context(.light) .logo-bg {
+  fill: #FFFFFF;
+}
+
+:host-context(.light-theme) .logo-grid,
+:host-context([data-theme="light"]) .logo-grid,
+:host-context(.light) .logo-grid {
+  stroke: #C6D4DF;
+}
+
+:host-context(.light-theme) .logo-trapezoid,
+:host-context([data-theme="light"]) .logo-trapezoid,
+:host-context(.light) .logo-trapezoid {
+  fill: #12141D;
 }

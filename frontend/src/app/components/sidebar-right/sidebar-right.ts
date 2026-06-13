@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, PLATFORM_ID, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, inject, PLATFORM_ID, HostListener, ChangeDetectorRef } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -16,10 +16,6 @@ interface NoticiaAzar {
   link: string;
 }
 
-interface RssResponse {
-  rss: FuenteRSS[];
-}
-
 @Component({
   selector: 'app-sidebar-right',
   standalone: true,
@@ -28,16 +24,14 @@ interface RssResponse {
   styleUrl: './sidebar-right.css',
 })
 export class SidebarRight implements OnInit {
+  private readonly authService = inject(AuthService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly platformId = inject(PLATFORM_ID);
+
   sugeridos: FuenteRSS[] = [];
   noticiasAzar: NoticiaAzar[] = [];
   mostrarBoton: boolean = false;
   userId: number | null = null;
-
-  constructor(
-    private readonly authService: AuthService,
-    private readonly cdr: ChangeDetectorRef,
-    @Inject(PLATFORM_ID) private readonly platformId: Object
-  ) { }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {

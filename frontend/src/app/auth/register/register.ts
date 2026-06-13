@@ -21,6 +21,7 @@ export class Register {
   correo: string = '';
   password: string = '';
   confirmPassword: string = '';
+  errorMsg: string = '';
 
   constructor(
     private readonly authService: AuthService,
@@ -58,15 +59,17 @@ export class Register {
   }
 
   async register() {
+    this.errorMsg = '';
+
     if (!this.validarTodo()) {
-      alert('Revisa los errores en el formulario');
+      this.errorMsg = 'Por favor, revisa los errores en el formulario';
       return;
     }
 
     try {
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
       if (emailRes.exists) {
-        alert('El correo ya está registrado');
+        this.errorMsg = 'El correo ya está registrado en nuestra plataforma';
         return;
       }
 
@@ -74,7 +77,7 @@ export class Register {
       if (nickFinal) {
         const nickRes: any = await firstValueFrom(this.authService.getNicks(nickFinal));
         if (nickRes.exists) {
-          alert('El nick no está disponible');
+          this.errorMsg = 'El nombre de usuario (nick) no está disponible';
           return;
         }
       }
@@ -93,7 +96,7 @@ export class Register {
 
     } catch (error) {
       console.error(error);
-      alert('Error en el servidor');
+      this.errorMsg = 'Error crítico en el servidor de autenticación';
     }
   }
 

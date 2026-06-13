@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, afterNextRender } from '@angular/core';
+import { Component, signal, inject, afterNextRender } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UserService } from '../../utils/userService';
@@ -9,9 +9,9 @@ import { AuthService } from '../../auth/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './profile.html',
-  styleUrls: ['./profile.css']
+  styleUrl: './profile.css'
 })
-export class Profile implements OnInit {
+export class Profile {
   private readonly userService = inject(UserService);
   private readonly authService = inject(AuthService);
 
@@ -28,10 +28,6 @@ export class Profile implements OnInit {
         this.loading.set(false);
       }
     });
-  }
-
-  ngOnInit(): void {
-    // Vacío para que la lógica no dependa del DOM/Storage
   }
 
   cargarDatos(id: number) {
@@ -54,7 +50,6 @@ export class Profile implements OnInit {
     this.authService.updateUser(this.usuario()).subscribe({
       next: () => {
         this.modoEdicion.set(false);
-        alert('Perfil actualizado');
       },
       error: (err) => console.error(err)
     });
