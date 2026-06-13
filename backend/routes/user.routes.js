@@ -124,6 +124,7 @@ router.post("/login", async (req, res) => {
     res.json({
       message: "Login exitoso",
       userId: user.id,
+      correo: user.correo
     });
   } catch (err) {
   console.error("--- ERROR CRÍTICO EN LOGIN ---");
