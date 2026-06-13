@@ -57,7 +57,7 @@ router.get("/user", async (req, res) => {
   const { userId } = req.query;
   try {
     const [rows] = await pool.execute(
-      "SELECT id, nombre, nick, correo, fecha_nacimiento FROM usuarios WHERE id = ?",
+      "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
       [userId],
     );
     if (rows.length === 0) {
