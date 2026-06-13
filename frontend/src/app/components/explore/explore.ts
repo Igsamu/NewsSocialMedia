@@ -1,7 +1,7 @@
 import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { AuthService } from '../../auth/auth.service';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 import { forkJoin, Observable } from 'rxjs';
 
 @Component({
@@ -65,7 +65,7 @@ export class Explore implements OnInit {
            .replaceAll('&amp;', '&')
            .replaceAll('&nbsp;', ' '),
         link: item.querySelector("link")?.textContent || '#',
-        fecha: item.querySelector("pubDate")?.textContent || '', // Extraemos la fecha
+        fecha: item.querySelector("pubDate")?.textContent || '',
         medio: fuentes[i].medio,
         logo: fuentes[i].imagen
       }));

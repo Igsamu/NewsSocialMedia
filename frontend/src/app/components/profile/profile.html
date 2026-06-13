@@ -1,7 +1,10 @@
 <div class="profile-container">
   @if (!loading()) {
     <div class="profile-header">
-      <h2>Configuración del Perfil</h2>
+      <div class="header-titles">
+        <h2>Configuración del Perfil</h2>
+        <p>Gestiona los datos de credenciales e información de tu cuenta</p>
+      </div>
       @if (!modoEdicion()) {
         <button class="btn-edit" (click)="modoEdicion.set(true)">Editar Perfil</button>
       }
@@ -47,8 +50,8 @@
       }
     </div>
   } @else {
-    <div class="loading-state">
-      <p>Cargando datos del usuario...</p>
+    <div class="loading-box">
+      <div class="spinner"></div>
     </div>
   }
 </div>

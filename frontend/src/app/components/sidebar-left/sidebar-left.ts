@@ -1,8 +1,7 @@
 import { Component, inject, signal, afterNextRender } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../auth/auth.service';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
+import { AuthService } from '../../auth/auth.service';
 
 interface UsuarioData {
   id: number;
@@ -15,7 +14,7 @@ interface UsuarioData {
 @Component({
   selector: 'app-sidebar-left',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ThemeToggleComponent],
+  imports: [RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './sidebar-left.html',
   styleUrl: './sidebar-left.css',
 })
@@ -40,9 +39,8 @@ export class SidebarLeft {
       this.authService.getUser(userId).subscribe({
         next: (res) => {
           this.usuarioActivo.set(res.user);
-          console.log('Datos cargados:', this.usuarioActivo());
         },
-        error: (err) => console.error('Error:', err)
+        error: (err) => console.error(err)
       });
     }
   }

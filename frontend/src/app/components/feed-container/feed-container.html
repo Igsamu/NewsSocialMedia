@@ -1,29 +1,29 @@
 <div class="feed-list">
   @if (cargando()) {
-  <div class="loading-box">
-    <div class="spinner"></div>
-  </div>
-  } @else {
-  @for (noticia of noticias(); track $index) {
-  <article class="noticia-card">
-    <div class="noticia-header">
-      <div class="source-info" [routerLink]="['/main/rss-view', noticia.medio]">
-        <img [src]="noticia.logo" [alt]="noticia.medio" class="mini-logo">
-        <span class="medio-tag">{{ noticia.medio }}</span>
-      </div>
-      <span class="fecha-tag">{{ noticia.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+    <div class="loading-box">
+      <div class="spinner"></div>
     </div>
+  } @else {
+    @for (noticia of noticias(); track $index) {
+      <article class="noticia-card">
+        <div class="noticia-header">
+          <div class="source-info" [routerLink]="['/main/rss-view', noticia.medio]">
+            <img [src]="noticia.logo" [alt]="noticia.medio" class="mini-logo">
+            <span class="medio-tag">{{ noticia.medio }}</span>
+          </div>
+          <span class="fecha-tag">{{ noticia.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
 
-    <h3 class="title"> {{ noticia.titular }} </h3>
+        <h3 class="title"> {{ noticia.titular }} </h3>
 
-    <button class="read-more-btn" (click)="verNoticia(noticia.link)">
-      Leer más
-    </button>
-  </article>
-  } @empty {
-  <div class="no-news">
-    No tienes fuentes seleccionadas o no hay noticias disponibles.
-  </div>
-  }
+        <button class="read-more-btn" (click)="verNoticia(noticia.link)">
+          Leer más
+        </button>
+      </article>
+    } @empty {
+      <div class="no-news">
+        No tienes fuentes seleccionadas o no hay noticias disponibles.
+      </div>
+    }
   }
 </div>

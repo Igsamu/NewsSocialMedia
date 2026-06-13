@@ -25,7 +25,7 @@ export class FeedContainerComponent implements OnInit, OnDestroy {
       this.cargarFeedPersonalizado();
 
       this.feedSubscription = interval(180000).subscribe(() => {
-        this.cargarFeedPersonalizado(false); // Pasamos false para no mostrar el spinner cada vez
+        this.cargarFeedPersonalizado(false);
       });
     }
   }

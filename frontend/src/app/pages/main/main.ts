@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { SidebarLeft } from '../../components/sidebar-left/sidebar-left';
 import { SidebarRight } from '../../components/sidebar-right/sidebar-right';
 import { RouterOutlet } from '@angular/router';
@@ -8,7 +7,6 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-main',
   standalone: true,
   imports: [
-    CommonModule, 
     SidebarLeft,
     SidebarRight,
     RouterOutlet
@@ -16,6 +14,4 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './main.html',
   styleUrl: './main.css'
 })
-export class Main {
-
-}
+export class Main {}

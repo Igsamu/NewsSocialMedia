@@ -1,27 +1,36 @@
-<div id="rss-selector">
-    <!-- Botón de cambio de tema -->
+<div id="rss-container">
+  <div class="toggle-wrapper">
     <app-theme-toggle></app-theme-toggle>
+  </div>
 
-    <img src="favicon.png" alt="Logo de la App" class="main-logo">
-
-    <div class="box-container">
-        <h2>Tus Fuentes de Noticias</h2>
-        <p class="subtitle">Selecciona las fuentes que quieres en tu feed:</p>
-
-        <div class="rss-list">
-            @for (rss of rssList; track rss.medio) {
-                <label class="rss-item" [class.selected]="rss.seleccionado">
-                    <input type="checkbox" [(ngModel)]="rss.seleccionado" class="hidden-checkbox">
-                    <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">                
-                    <span>{{ rss.medio }}</span>                
-                </label>
-            } @empty {
-                <p class="subtitle">No hay fuentes disponibles.</p>
-            }
-        </div>
-
-        <button type="button" (click)="guardarSeleccion()" [disabled]="rssList.length === 0">
-            Guardar fuentes
-        </button>
+  <div class="rss-box">
+    <div class="logo-area">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-logo">
+        <path d="M 0 125 L 500 125 M 0 250 L 500 250 M 0 375 L 500 375 M 125 0 L 125 500 M 250 0 L 250 500 M 375 0 L 375 500" class="logo-grid" stroke-width="1.5" opacity="0.4"/>  
+        <g transform="translate(0, 5)">
+          <polygon points="100,160 400,160 360,210 140,210" class="logo-trapezoid"/>    
+          <polygon points="215,235 285,235 285,365 215,315" fill="#FF5A00"/>
+          <rect x="240" y="115" width="20" height="20" fill="#FF5A00"/>
+        </g>
+      </svg>
+      <h1>Tus Fuentes de Noticias</h1>
+      <p class="subtitle">Selecciona las fuentes que quieres en tu feed</p>
     </div>
+
+    <div class="rss-list">
+      @for (rss of rssList; track rss.id) {
+        <label class="rss-item" [class.selected]="rss.seleccionado">
+          <input type="checkbox" [(ngModel)]="rss.seleccionado" class="hidden-checkbox">
+          <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">                
+          <span>{{ rss.medio }}</span>                
+        </label>
+      } @empty {
+        <p class="no-sources">No hay fuentes disponibles.</p>
+      }
+    </div>
+
+    <button type="button" (click)="guardarSeleccion()" [disabled]="rssList.length === 0">
+      Guardar fuentes
+    </button>
+  </div>
 </div>

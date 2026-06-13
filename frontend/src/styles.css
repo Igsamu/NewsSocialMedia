@@ -1,25 +1,32 @@
 :root {
-  --bg-color: #15202b;
-  --bg-input: #0b141d;
-  --bg-card: #1c2732;
+  /* --- TRENX DARK THEME (Predeterminado) --- */
+  --bg-color: #0d0e12;
+  --bg-input: #151820;
+  --bg-card: #151820;
   --text-primary: #ffffff;
-  --text-secondary: #8899a6;
-  --border-color: #38444d;
-  --accent-color: #1d9bf0;
-  --btn-edit-bg: #273340;
-  --btn-edit-border: #536471;
-  --hover-bg: rgba(29, 155, 240, 0.1);
+  --text-secondary: #8e99a8;
+  --border-color: #262a34;
+  --accent-color: #FF5A00;
+  --btn-edit-bg: #1c1f2a;
+  --btn-edit-border: #383f52;
+  --hover-bg: rgba(255, 90, 0, 0.06);
+  --bg-main-alpha: rgba(13, 14, 18, 0.85);
+  --calendar-filter: invert(1) brightness(1.5);
 }
 
 body.light-theme {
+  /* --- TRENX LIGHT THEME --- */
   --bg-color: #ffffff;
-  --bg-input: #f7f9f9;
+  --bg-input: #f4f6f9;
   --bg-card: #ffffff;
-  --text-primary: #0f1419;
-  --text-secondary: #536471;
-  --border-color: #cfd9de;   
-  --btn-edit-bg: #eff3f4;
-  --btn-edit-border: #cfd9de;
+  --text-primary: #0a0c10;
+  --text-secondary: #5c697a;
+  --border-color: #e1e5ec;   
+  --btn-edit-bg: #f4f6f9;
+  --btn-edit-border: #cbd4e1;
+  --hover-bg: rgba(255, 90, 0, 0.04);
+  --bg-main-alpha: rgba(255, 255, 255, 0.85);
+  --calendar-filter: invert(0) brightness(1);
 }
 
 body {
@@ -27,13 +34,20 @@ body {
   color: var(--text-primary);
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* Forzar eliminación de bordes redondeados globales en elementos nativos de control si fuera necesario */
+input, button, select, textarea {
+  border-radius: 0px !important;
+}
+
+/* Selector dinámico y limpio para el indicador del calendario nativo */
 ::-webkit-calendar-picker-indicator {
-  filter: invert(1) brightness(1.5);
-}
-
-body.light-theme ::-webkit-calendar-picker-indicator {
-  filter: invert(0) brightness(1);
+  filter: var(--calendar-filter);
+  transition: filter 0.25s ease;
+  cursor: pointer;
 }

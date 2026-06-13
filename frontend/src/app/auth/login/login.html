@@ -1,14 +1,48 @@
-<div id="login">
-    <app-theme-toggle></app-theme-toggle>
-    <img src="/favicon.png" alt="Login">
-    <form>
-        <p>Correo</p>
-        <input type="text" name="correo" [(ngModel)]="correo">
+<div id="login-container">
+    <div class="toggle-wrapper">
+        <app-theme-toggle></app-theme-toggle>
+    </div>
 
-        <p>Contraseña</p> 
-        <input type="password" name="password" [(ngModel)]="password">
+    <div class="login-box">
+        <div class="logo-area">
+            <!-- Tu SVG exacto, ahora adaptativo -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-logo">                
+                <!-- Rejilla técnica -->
+                <path d="M 0 125 L 500 125 M 0 250 L 500 250 M 0 375 L 500 375 M 125 0 L 125 500 M 250 0 L 250 500 M 375 0 L 375 500" 
+                      class="logo-grid" stroke-width="1.5" opacity="0.4"/>  
+                
+                <g transform="translate(0, 5)">
+                    <!-- Trapecio superior cambiante -->
+                    <polygon points="100,160 400,160 360,210 140,210" class="logo-trapezoid"/>    
+                    
+                    <!-- Elementos naranja estáticos (se quedan igual siempre) -->
+                    <polygon points="215,235 285,235 285,365 215,315" fill="#FF5A00"/>
+                    <rect x="240" y="115" width="20" height="20" fill="#FF5A00"/>
+                </g>
+            </svg>
 
-        <button type="button" (click)="login()">Iniciar sesión</button>
-    </form>
-    <a routerLink="/register">¿No tienes cuenta? Regístrate</a>
+            <h1>Bienvenido a Trenx</h1>
+            <p class="subtitle">La red de curación de información en tiempo real</p>
+        </div>
+
+        <div class="error-banner" *ngIf="errorMsg">
+            <span class="error-icon">⚠</span> {{ errorMsg }}
+        </div>
+
+        <form (ngSubmit)="login()">
+            <div class="input-group">
+                <label for="correo">Correo electrónico</label>
+                <input type="text" id="correo" name="correo" [(ngModel)]="correo" placeholder="ejemplo@correo.com" autocomplete="email">
+            </div>
+
+            <div class="input-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" [(ngModel)]="password" placeholder="••••••••">
+            </div>
+
+            <button type="submit">Iniciar sesión</button>
+        </form>
+
+        <a routerLink="/register" class="register-link">¿No tienes cuenta? Crea una ahora</a>
+    </div>
 </div>

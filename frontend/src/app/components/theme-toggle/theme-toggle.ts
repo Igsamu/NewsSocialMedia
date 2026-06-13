@@ -7,11 +7,17 @@ import { ThemeService } from '../../utils/theme.service';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <button class="toggle-btn" (click)="cambiarTema()" title="Cambiar tema">
+    <button class="toggle-btn" (click)="cambiarTema()" [attr.aria-label]="themeService.isDarkMode() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
       @if (themeService.isDarkMode()) {
-        <span>☀️ Modo Claro</span>
+        <span class="btn-content">
+          <span class="icon">☀️</span>
+          <span class="label">Modo Claro</span>
+        </span>
       } @else {
-        <span>🌙 Modo Oscuro</span>
+        <span class="btn-content">
+          <span class="icon">🌙</span>
+          <span class="label">Modo Oscuro</span>
+        </span>
       }
     </button>
   `,
@@ -19,16 +25,47 @@ import { ThemeService } from '../../utils/theme.service';
     .toggle-btn {
       background: transparent;
       border: 1px solid var(--border-color);
-      color: var(--text-color);
-      padding: 8px 16px;
-      border-radius: 20px;
+      color: var(--text-primary);
+      padding: 10px 18px;
+      border-radius: 0px !important;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.8px;
       font-family: inherit;
-      transition: background-color 0.2s, color 0.2s;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: fit-content;
     }
+
     .toggle-btn:hover {
-      background-color: var(--hover-bg);
+      background-color: rgba(255, 90, 0, 0.04);
+      border-color: #FF5A00;
+      color: #FF5A00;
+    }
+
+    .toggle-btn:focus {
+      outline: none;
+      border-color: #FF5A00;
+    }
+
+    .btn-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .label {
+      line-height: 1;
     }
   `]
 })

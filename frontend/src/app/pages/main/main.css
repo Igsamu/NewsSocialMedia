@@ -11,19 +11,8 @@
   transition: background-color 0.3s ease;
 }
 
-@media (max-width: 1200px) {
-  .app-container {
-    grid-template-columns: 250px 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .app-container {
-    grid-template-columns: 1fr;
-  }
-}
-
-.sidebar-area {
+.sidebar-left-container,
+.sidebar-right-container {
   position: sticky;
   top: 20px;
   height: calc(100vh - 40px);
@@ -31,7 +20,31 @@
 
 .feed-area {
   background-color: var(--bg-card); 
-  border-radius: 12px;
+  border-radius: 0px !important;
   padding: 25px;
   border: 1px solid var(--border-color); 
+}
+
+@media (max-width: 1200px) {
+  .app-container {
+    grid-template-columns: 250px 1fr;
+  }
+  .sidebar-right-container {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    padding: 10px;
+    gap: 0;
+  }
+  .sidebar-left-container {
+    display: none;
+  }
+  .feed-area {
+    border: none;
+    padding: 15px;
+  }
 }

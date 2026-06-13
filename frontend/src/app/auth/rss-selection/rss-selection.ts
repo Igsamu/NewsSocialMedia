@@ -38,7 +38,7 @@ export class RssSelection implements OnInit {
         this.mapearRss(listadoOriginal);
       },
       error: (err) => {
-        console.error('Error al obtener lista RSS', err);
+        console.error(err);
       }
     });
   }
@@ -65,7 +65,7 @@ export class RssSelection implements OnInit {
         this.router.navigate(['/main']);
       },
       error: (err) => {
-        console.error('Error al guardar selección', err);
+        console.error(err);
       }
     });
   }
