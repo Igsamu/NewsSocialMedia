@@ -191,6 +191,31 @@ router.get("/user-rss", async (req, res) => {
   }
 });
 
+// Contar usuarios
+router.get("/stats/users", async (req, res) => {
+  const [[{ total }]] = await pool.execute("SELECT COUNT(*) as total FROM usuarios");
+  res.json({ total });
+});
+
+// Verificar RSS
+router.get("/stats/rss", async (req, res) => {
+  const [allRss] = await pool.execute("SELECT id, medio, link FROM rss");
+  
+  const results = await Promise.all(allRss.map(async (rss) => {
+    try {
+      const response = await fetch(rss.link, { method: 'GET', signal: AbortSignal.timeout(5000) });
+      return { ...rss, active: response.ok };
+    } catch {
+      return { ...rss, active: false };
+    }
+  }));
+
+  res.json({
+    total: results.length,
+    activeCount: results.filter(r => r.active).length,
+    inactive: results.filter(r => !r.active)
+  });
+});
 
 
 module.exports = router;
