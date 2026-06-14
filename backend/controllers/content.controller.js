@@ -29,10 +29,9 @@ module.exports = {
         "SELECT id, medio, link, imagen, categorias FROM rss",
       );
 
-      if (rows.length === 0) {
-        return res.status(404).json({ error: "No hay fuentes" });
-      }
-      res.json({ rss: rows });
+      // BUENA PRÁCTICA: Devolvemos siempre un estado 200 con la lista (aunque esté vacía)
+      // para evitar romper las suscripciones observables de Angular con un código 404.
+      res.json({ rss: rows || [] });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: "Error en el servidor" });
@@ -41,12 +40,16 @@ module.exports = {
 
   getUserRss: async (req, res) => {
     const { userId } = req.query;
+    if (!userId) {
+      return res.status(400).json({ error: "Falta el parámetro userId" });
+    }
+    
     try {
       const [rows] = await pool.execute(
         "SELECT r.id, r.medio, r.link, r.imagen, r.categorias FROM rss r JOIN usuario_rss ur ON r.id = ur.rss_id WHERE ur.usuario_id = ?",
         [userId],
       );
-      res.json({ rss: rows });
+      res.json({ rss: rows || [] });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: "Error en el servidor" });

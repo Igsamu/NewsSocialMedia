@@ -62,21 +62,17 @@ app.use((req, res, next) => {
 });
 app.use(express.json());
 
-// Proxy mejorado para RSS (validación, allowlist, content-type preservation)
+// Proxy libre de restricciones para fuentes RSS
 app.get('/api/proxy-rss', async (req, res) => {
   const { url } = req.query;
   if (!url) return res.status(400).json({ error: 'Falta parametro url' });
 
+  // Validamos que sea una estructura de URL correcta
   let parsed;
   try {
     parsed = new URL(url);
   } catch (err) {
     return res.status(400).json({ error: 'URL inválida' });
-  }
-
-  const allowlist = (process.env.PROXY_ALLOWLIST || '').split(',').map(s => s.trim()).filter(Boolean);
-  if (allowlist.length > 0 && !allowlist.includes(parsed.hostname)) {
-    return res.status(403).json({ error: 'Host no permitido' });
   }
 
   try {
@@ -87,7 +83,7 @@ app.get('/api/proxy-rss', async (req, res) => {
         'Accept': 'text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.8'
       },
       maxRedirects: 5,
-      timeout: Number(process.env.PROXY_TIMEOUT_MS) || 10000
+      timeout: Number(process.env.PROXY_TIMEOUT_MS) || 10000 // Evita que hilos del servidor se queden colgados
     });
 
     const contentType = response.headers['content-type'] || 'application/octet-stream';
