@@ -1,0 +1,30 @@
+﻿const jwt = require('jsonwebtoken');
+
+const authenticate = (req, res, next) => {
+  const auth = req.headers.authorization;
+  if (!auth) return res.status(401).json({ error: 'No token provided' });
+  const token = auth.split(' ')[1];
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET || 'devsecret');
+    req.user = payload;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+};
+
+const authorizeAdmin = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'No token provided' });
+  if (req.user.rol !== 'admin') return res.status(403).json({ error: 'Admin role required' });
+  next();
+};
+
+const authorizeAdminOrSelf = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'No token provided' });
+  const userIdParam = req.params.userId || req.body.id;
+  if (req.user.rol === 'admin' || String(req.user.id) === String(userIdParam)) return next();
+  return res.status(403).json({ error: 'Not authorized' });
+};
+
+module.exports = { authenticate, authorizeAdmin, authorizeAdminOrSelf };
+
