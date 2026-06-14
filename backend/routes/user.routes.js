@@ -239,5 +239,26 @@ router.get("/stats/rss", async (req, res) => {
   }
 });
 
+router.delete("/user/:userId", async (req, res) => {
+  const { userId } = req.params;
+  try {
+    await pool.execute("DELETE FROM usuarios WHERE id = ?", [userId]);
+    res.json({ message: "Usuario eliminado correctamente" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al eliminar el usuario" });
+  }
+});
+
+router.post("/reset-db", async (req, res) => {
+  try {
+    await pool.execute("DELETE FROM usuarios WHERE rol != 'admin'");
+    res.json({ message: "Base de datos restablecida de forma segura" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al restablecer la base de datos" });
+  }
+});
+
 
 module.exports = router;
