@@ -1,5 +1,6 @@
 const pool = require('../db');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 module.exports = {
   updateUser: async (req, res) => {
@@ -108,10 +109,12 @@ module.exports = {
       if (!isPasswordValid) {
         return res.status(400).json({ error: "Contraseña incorrecta" });
       }
+      const token = jwt.sign({ id: user.id, rol: user.rol }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '7d' });
       res.json({
         message: "Login exitoso",
         userId: user.id,
-        rol: user.rol
+        rol: user.rol,
+        token
       });
     } catch (err) {
       console.error('--- ERROR CRÍTICO EN LOGIN ---');
