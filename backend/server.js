@@ -59,35 +59,28 @@ app.use(limiter);
 app.use(express.json());
 if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
 
-// 5. PROXY DE RSS OPTIMIZADO (Abierto para cualquier medio dinámico de la base de datos)
-// Proxy RSS simplificado al máximo
 app.get('/api/proxy-rss', async (req, res) => {
   const { url } = req.query;
-  if (!url) return res.status(400).json({ error: 'Falta el parámetro url' });
+  if (!url) return res.status(400).send('Falta URL');
 
   try {
-    // Hacemos una petición normal de texto
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        'Accept': 'application/xml, text/xml, */*'
-      }
+    const response = await axios.get(url, {
+      responseType: 'text',
+      headers: { 
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3',
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
+      },
+      maxRedirects: 5 // Para evitar el 404 si la URL se mueve
     });
-
-    if (!response.ok) {
-      return res.status(response.status).json({ error: `El medio respondió con error: ${response.statusText}` });
-    }
-
-    // Extraemos el texto XML limpio
-    const xmlData = await response.text();
-
-    // Le decimos al navegador que lo que le enviamos es un XML de toda la vida
-    res.set('Content-Type', 'application/xml; charset=utf-8');
-    return res.send(xmlData);
-
+    
+    res.set('Content-Type', 'text/xml');
+    res.send(response.data);
   } catch (error) {
-    console.error('Error en el proxy:', error.message);
-    return res.status(502).json({ error: 'No se pudo conectar con el medio', detalle: error.message });
+    console.error(`Error en ${url}:`, error.message);
+    res.send('<?xml version="1.0" encoding="UTF-8"?><rss><channel></channel></rss>');
   }
 });
 
