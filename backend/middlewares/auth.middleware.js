@@ -1,9 +1,12 @@
 const jwt = require('jsonwebtoken');
 
 const authenticate = (req, res, next) => {
-  const auth = req.headers.authorization;
-  if (!auth) { console.warn('No Authorization header present'); return res.status(401).json({ error: 'No token provided' }); }
-  const token = auth.split(' ')[1];
+  const authHeader = req.headers.authorization;
+  const tokenFromHeader = authHeader && authHeader.split(' ')[1];
+  const tokenFromCookie = req.cookies && req.cookies.token;
+  const tokenFromQuery = req.query && req.query.token;
+  const token = tokenFromHeader || tokenFromCookie || tokenFromQuery;
+  if (!token) { console.warn('No token provided in header/cookie/query'); return res.status(401).json({ error: 'No token provided' }); }
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET || 'devsecret');
     req.user = payload;

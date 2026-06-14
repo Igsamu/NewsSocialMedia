@@ -110,6 +110,8 @@ module.exports = {
         return res.status(400).json({ error: "Contraseña incorrecta" });
       }
       const token = jwt.sign({ id: user.id, rol: user.rol }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '7d' });
+      // Set token as secure HttpOnly cookie for browsers
+      res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7*24*60*60*1000 });
       res.json({
         message: "Login exitoso",
         userId: user.id,

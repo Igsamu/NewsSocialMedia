@@ -3,6 +3,7 @@ const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const axios = require('axios');
 const userRoutes = require('./routes/user.routes');
