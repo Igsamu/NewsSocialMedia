@@ -11,7 +11,6 @@ const pool = mysql.createPool({
 
 const exported = pool.promise();
 
-// testConnection helper: used at startup to fail fast if DB unreachable
 exported.testConnection = async () => {
   try {
     // simple lightweight check
