@@ -270,5 +270,41 @@ router.post("/reset-db", async (req, res) => {
   }
 });
 
+// Añadir una nueva fuente RSS
+router.post("/rss", async (req, res) => {
+  const { medio, link, imagen, categorias } = req.body;
+
+  if (!medio?.trim() || !link?.trim() || !imagen?.trim() || !categorias?.trim()) {
+    return res.status(400).json({ error: "Todos los campos son obligatorios y no pueden estar vacíos" });
+  }
+
+  try {
+    const [result] = await pool.execute(
+      "INSERT INTO rss (medio, link, imagen, categorias) VALUES (?, ?, ?, ?)",
+      [medio.trim(), link.trim(), imagen.trim(), categorias.trim()]
+    );
+
+    res.json({
+      message: "Fuente RSS añadida correctamente",
+      rssId: result.insertId
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al añadir la fuente RSS" });
+  }
+});
+
+// Eliminar una fuente RSS
+router.delete("/rss/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.execute("DELETE FROM rss WHERE id = ?", [id]);
+    res.json({ message: "Fuente RSS eliminada correctamente" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al eliminar la fuente RSS" });
+  }
+});
+
 
 module.exports = router;
