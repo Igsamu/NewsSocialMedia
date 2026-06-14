@@ -15,6 +15,7 @@ router.post('/register', [
   validate
 ], userController.register);
 router.get('/user', authenticate, userController.getUser);
+router.get('/me', authenticate, userController.me);
 router.get('/nicks', userController.checkNick);
 router.get('/check-email', userController.checkEmail);
 router.post('/login', [ body('correo').isEmail(), body('password').notEmpty(), validate ], userController.login);

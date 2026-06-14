@@ -50,8 +50,12 @@ module.exports = {
   },
 
   getUser: async (req, res) => {
-    const { userId } = req.query;
+    // Allow fetching current user when authenticated without providing userId
+    let { userId } = req.query;
     try {
+      if (!userId && req.user) userId = req.user.id;
+      if (!userId) return res.status(400).json({ error: 'Falta userId o no estás autenticado' });
+
       const [rows] = await pool.execute(
         "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
         [userId],
@@ -63,6 +67,22 @@ module.exports = {
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: "Error al recuperar los datos del usuario" });
+    }
+  },
+
+  me: async (req, res) => {
+    // New endpoint: returns the authenticated user's data based on token
+    try {
+      if (!req.user) return res.status(401).json({ error: 'No token provided' });
+      const [rows] = await pool.execute(
+        "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
+        [req.user.id]
+      );
+      if (!rows || rows.length === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
+      res.json({ user: rows[0] });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Error al recuperar el usuario autenticado' });
     }
   },
 
