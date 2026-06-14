@@ -29,17 +29,38 @@ app.use(limiter);
 // Logger
 if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
 
-// CORS configurado desde .env o por defecto abierto (ajustar en producción)
+// CORS configurado desde .env o por defecto seguro
+const rawCors = process.env.CORS_ORIGIN || '';
+const allowedOrigins = rawCors.split(',').map(s => s.trim()).filter(Boolean);
+
 const corsOptions = {
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: function(origin, callback) {
+    // allow requests with no origin (like curl, mobile apps)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.length === 0) {
+      // no specific origin configured: in production, deny credentialed requests
+      return callback(null, true);
+    }
+    if (allowedOrigins.includes(origin) || allowedOrigins.includes(new URL(origin).hostname)) return callback(null, true);
+    return callback(new Error('Not allowed by CORS'));
+  },
   methods: ['GET','POST','PUT','DELETE','OPTIONS'],
   allowedHeaders: ['Authorization','Content-Type'],
-  credentials: true
+  credentials: Boolean(allowedOrigins.length)
 };
-if (process.env.NODE_ENV === 'production' && (corsOptions.origin === '*' || !process.env.CORS_ORIGIN)) {
-  console.warn('CORS_ORIGIN is not set for production; consider restricting allowed origins');
+if (process.env.NODE_ENV === 'production' && allowedOrigins.length === 0) {
+  console.warn('CORS_ORIGIN is not set for production; credentials (cookies) will be disabled. Set CORS_ORIGIN to your frontend origin to enable cookies.');
 }
-app.use(cors(corsOptions));
+app.use((req, res, next) => {
+  // Use cors as middleware factory per request to handle dynamic origin function errors
+  cors(corsOptions)(req, res, (err) => {
+    if (err) {
+      console.warn('CORS check failed:', err.message);
+      return res.status(403).json({ error: 'CORS not allowed' });
+    }
+    next();
+  });
+});
 app.use(express.json());
 
 // Proxy mejorado para RSS (validación, allowlist, content-type preservation)
