@@ -1,4 +1,4 @@
-const pool = require('../db');
+const pool = require('../src/config/db');
 
 module.exports = {
   addRss: async (req, res) => {
