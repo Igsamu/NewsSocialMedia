@@ -14,30 +14,17 @@ const PORT = process.env.PORT || 3000;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
-// Security middlewares
+// 1. Capa de seguridad base para cabeceras HTTP
 app.use(helmet());
 
-const limiter = rateLimit({
-  windowMs: Number(process.env.RATE_WINDOW_MS) || 15 * 60 * 1000,
-  max: Number(process.env.RATE_MAX) || (process.env.NODE_ENV === 'production' ? 100 : 1000),
-  standardHeaders: true,
-  legacyHeaders: false
-});
-app.use(limiter);
-
-// Logger
-if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
-
-// CORS configurado desde .env o por defecto seguro
+// 2. CONFIGURACIÓN DE CORS (Debe ejecutarse antes que cualquier respuesta del Limiter)
 const rawCors = process.env.CORS_ORIGIN || '';
 const allowedOrigins = rawCors.split(',').map(s => s.trim()).filter(Boolean);
 
 const corsOptions = {
   origin: function(origin, callback) {
-    // allow requests with no origin (like curl, mobile apps)
     if (!origin) return callback(null, true);
     if (allowedOrigins.length === 0) {
-      // no specific origin configured: in production, deny credentialed requests
       return callback(null, true);
     }
     if (allowedOrigins.includes(origin) || allowedOrigins.includes(new URL(origin).hostname)) return callback(null, true);
@@ -47,11 +34,8 @@ const corsOptions = {
   allowedHeaders: ['Authorization','Content-Type'],
   credentials: Boolean(allowedOrigins.length)
 };
-if (process.env.NODE_ENV === 'production' && allowedOrigins.length === 0) {
-  console.warn('CORS_ORIGIN is not set for production; credentials (cookies) will be disabled. Set CORS_ORIGIN to your frontend origin to enable cookies.');
-}
+
 app.use((req, res, next) => {
-  // Use cors as middleware factory per request to handle dynamic origin function errors
   cors(corsOptions)(req, res, (err) => {
     if (err) {
       console.warn('CORS check failed:', err.message);
@@ -60,14 +44,26 @@ app.use((req, res, next) => {
     next();
   });
 });
-app.use(express.json());
 
-// Proxy libre de restricciones para fuentes RSS
+// 3. LIMITADOR DE PETICIONES (Ajustado para demandas concurrentes altas de RSS)
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // Ventana de 15 minutos
+  max: Number(process.env.RATE_MAX) || (process.env.NODE_ENV === 'production' ? 1500 : 5000), 
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Demasiadas solicitudes desde esta IP, por favor intente más tarde." }
+});
+app.use(limiter);
+
+// 4. Middlewares de lectura de datos y Logs
+app.use(express.json());
+if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
+
+// 5. PROXY DE RSS OPTIMIZADO (Abierto para cualquier medio dinámico de la base de datos)
 app.get('/api/proxy-rss', async (req, res) => {
   const { url } = req.query;
   if (!url) return res.status(400).json({ error: 'Falta parametro url' });
 
-  // Validamos que sea una estructura de URL correcta
   let parsed;
   try {
     parsed = new URL(url);
@@ -83,7 +79,7 @@ app.get('/api/proxy-rss', async (req, res) => {
         'Accept': 'text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.8'
       },
       maxRedirects: 5,
-      timeout: Number(process.env.PROXY_TIMEOUT_MS) || 10000 // Evita que hilos del servidor se queden colgados
+      timeout: Number(process.env.PROXY_TIMEOUT_MS) || 10000
     });
 
     const contentType = response.headers['content-type'] || 'application/octet-stream';
@@ -97,19 +93,19 @@ app.get('/api/proxy-rss', async (req, res) => {
   }
 });
 
-// Rutas de la API
+// 6. Enrutador secundario de usuarios y contenidos
 app.use('/api', userRoutes);
 
-// 404 handler
+// Manejador para rutas globales no encontradas
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
-// Central error handler
+// Manejador centralizado de errores del servidor
 app.use((err, req, res, next) => {
   console.error('Unhandled error:', err);
   res.status(err.status || 500).json({ error: 'Internal Server Error' });
 });
 
-// Graceful shutdown
+// Cierre limpio de procesos (Graceful shutdown)
 const shutdown = async () => {
   console.log('Shutting down server...');
   try {
@@ -123,6 +119,7 @@ const shutdown = async () => {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
+// Inicialización de la pasarela y conexiones
 const start = async () => {
   try {
     await dbPool.testConnection();
