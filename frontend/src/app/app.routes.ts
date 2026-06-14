@@ -8,6 +8,11 @@ import { FeedContainerComponent } from "./components/feed-container/feed-contain
 import { MyMedia } from "./components/my-media/my-media";
 import { RssMainView } from "./components/rss-main-view/rss-main-view";
 import { Explore } from "./components/explore/explore";
+import { AdminLayout } from "./admin/admin-layout/admin-layout";
+import { AdminDashboard } from "./admin/admin-dashboard/admin-dashboard";
+import { UserManagement } from "./admin/user-management/user-management";
+import { RssManagement } from "./admin/rss-management/rss-management";
+import { adminAuthGuard } from "./guards/admin-auth-guard";
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -23,6 +28,17 @@ export const routes: Routes = [
       { path: 'my-media', component: MyMedia },
       { path: 'explore', component: Explore },
       { path: 'rss-view/:medio', component: RssMainView },
+    ]
+  },
+  {
+    path: 'admin',
+    component: AdminLayout,
+    canActivate: [adminAuthGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: AdminDashboard },
+      { path: 'users', component: UserManagement },
+      { path: 'rss', component: RssManagement}
     ]
   },
   { path: '**', redirectTo: 'login' }

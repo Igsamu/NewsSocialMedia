@@ -1,0 +1,92 @@
+<div class="management-container">
+  <header class="management-header">
+    <div>
+      <h1>Gestión de Fuentes RSS</h1>
+      <p class="subtitle">Añade o elimina los canales informativos que nutren el sistema</p>
+    </div>
+  </header>
+
+  <div class="form-card">
+    <h3>Añadir Nueva Fuente RSS</h3>
+    <form (ngSubmit)="crearRss()" #rssForm="ngForm" class="form-grid">
+      <div class="form-group">
+        <label for="medio">Nombre del Medio *</label>
+        <input type="text" id="medio" name="medio" [(ngModel)]="nuevaRss.medio" required placeholder="Ej. El País, Xataka..." class="input-control">
+      </div>
+
+      <div class="form-group">
+        <label for="link">URL del Feed XML *</label>
+        <input type="url" id="link" name="link" [(ngModel)]="nuevaRss.link" required placeholder="https://ejemplo.com/rss.xml" class="input-control">
+      </div>
+
+      <div class="form-group">
+        <label for="imagen">URL del Logo/Favicon *</label>
+        <input type="url" id="imagen" name="imagen" [(ngModel)]="nuevaRss.imagen" required placeholder="https://ejemplo.com/logo.png" class="input-control">
+      </div>
+
+      <div class="form-group">
+        <label for="categorias">Categorías * <span class="hint">(separadas por comas)</span></label>
+        <input type="text" id="categorias" name="categorias" [(ngModel)]="nuevaRss.categorias" required placeholder="tecnologia, gadgets, motor" class="input-control">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="!rssForm.form.valid" class="btn-submit">
+          Guardar Fuente
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-card">
+    @if (loading) {
+      <div class="loading-wrapper">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="rss-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Logo</th>
+              <th>Medio</th>
+              <th>URL del Feed XML</th>
+              <th>Categorías</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rss of rssList; track rss.id) {
+              <tr>
+                <td><span class="id-tag">#{{ rss.id }}</span></td>
+                <td>
+                  <img [src]="rss.imagen" [alt]="rss.medio" class="table-logo" (error)="$any($event.target).src='https://s2.googleusercontent.com/s2/favicons?domain=google.com'">
+                </td>
+                <td><span class="rss-medio">{{ rss.medio }}</span></td>
+                <td>
+                  <a [href]="rss.link" target="_blank" class="rss-link-text">{{ rss.link }}</a>
+                </td>
+                <td>
+                  <div class="tags-container">
+                    @for (cat of rss.categorias.split(','); track cat) {
+                      <span class="category-tag">{{ cat.trim() }}</span>
+                    }
+                  </div>
+                </td>
+                <td class="actions-cell">
+                  <button (click)="borrarRss(rss.id)" class="btn-table btn-delete">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-table">No hay ningún feed RSS configurado en el sistema.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

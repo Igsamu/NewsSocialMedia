@@ -4,4 +4,5 @@ export interface Usuario{
     nick: string;
     correo: string;
     fecha_nacimiento: string;
+    rol: 'user' | 'admin';
 }

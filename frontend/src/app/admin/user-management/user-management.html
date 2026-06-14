@@ -1,0 +1,63 @@
+<div class="management-container">
+  <header class="management-header">
+    <div>
+      <h1>Gestión de Usuarios</h1>
+      <p class="subtitle">Administra los accesos, roles y cuentas del sistema</p>
+    </div>
+    <button (click)="restablecerBaseDatos()" class="btn-danger-action">
+      Restablecer Base de Datos
+    </button>
+  </header>
+
+  <div class="table-card">
+    @if (loading) {
+      <div class="loading-wrapper">
+        <div class="spinner"></div>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Nick</th>
+              <th>Correo Electrónico</th>
+              <th>F. Nacimiento</th>
+              <th>Rol</th>
+              <th class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of usuarios; track user.id) {
+              <tr>
+                <td><span class="id-tag">#{{ user.id }}</span></td>
+                <td><span class="user-name">{{ user.nombre }}</span></td>
+                <td><span class="user-nick">&#64;{{ user.nick || 'sin-nick' }}</span></td>
+                <td>{{ user.correo }}</td>
+                <td>{{ user.fecha_nacimiento | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <span [class]="user.rol === 'admin' ? 'role-admin' : 'role-user'">
+                    {{ user.rol }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button (click)="banearUsuario(user)" class="btn-table btn-ban" [disabled]="user.rol === 'admin'">
+                    Banear
+                  </button>
+                  <button (click)="borrarUsuario(user.id)" class="btn-table btn-delete" [disabled]="user.rol === 'admin'">
+                    Borrar
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-table">No se encontraron usuarios en el sistema.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

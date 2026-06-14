@@ -16,7 +16,7 @@ import { ThemeToggleComponent } from '../../components/theme-toggle/theme-toggle
 export class Login {
   correo = '';
   password = '';
-  errorMsg = ''; // Control de errores integrado en la UI
+  errorMsg = '';
 
   constructor(
     private readonly authService: AuthService,
@@ -25,26 +25,16 @@ export class Login {
   ) { }
 
   login(): void {
-    this.errorMsg = ''; // Resetear errores al hacer intento
-
-    if (!this.correo || !this.password) {
-      this.errorMsg = 'Todos los campos son obligatorios';
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(this.correo)) {
-      this.errorMsg = 'El correo electrónico no es válido';
-      return;
-    }
-
     this.authService.login(this.correo, this.password).subscribe({
       next: (res: any) => {
-        console.log('Login correcto');
-        if (res.userId) {
-          this.userService.setUserId(res.userId);
-        }
-        this.router.navigate(['/main']);
+        this.userService.setUserId(res.userId);
+        this.userService.fetchUserData(res.userId).subscribe(() => {
+          if (res.rol === 'admin') {
+            this.router.navigate(['/admin']);
+          } else {
+            this.router.navigate(['/main']);
+          }
+        });
       },
       error: (err) => {
         this.errorMsg = err.error?.error || 'Error de credenciales';
