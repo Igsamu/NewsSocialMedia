@@ -193,28 +193,50 @@ router.get("/user-rss", async (req, res) => {
 
 // Contar usuarios
 router.get("/stats/users", async (req, res) => {
-  const [[{ total }]] = await pool.execute("SELECT COUNT(*) as total FROM usuarios");
-  res.json({ total });
+  try {
+    const [rows] = await pool.execute("SELECT COUNT(*) as total FROM usuarios");
+    
+    // rows[0] contiene el primer resultado, que es un objeto { total: X }
+    res.json({ total: rows[0].total });
+
+  } catch (err) {
+    console.error("--- ERROR EN CONTEO DE USUARIOS ---", err.message);
+    res.status(500).json({ error: "Error al contar los usuarios" });
+  }
 });
 
 // Verificar RSS
 router.get("/stats/rss", async (req, res) => {
-  const [allRss] = await pool.execute("SELECT id, medio, link FROM rss");
-  
-  const results = await Promise.all(allRss.map(async (rss) => {
-    try {
-      const response = await fetch(rss.link, { method: 'GET', signal: AbortSignal.timeout(5000) });
-      return { ...rss, active: response.ok };
-    } catch {
-      return { ...rss, active: false };
-    }
-  }));
+  try {
+    const [allRss] = await pool.execute("SELECT id, medio, link FROM rss");
+    
+    const results = await Promise.all(allRss.map(async (rss) => {
+      try {
+        const response = await fetch(rss.link, { 
+          method: 'GET',
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'application/rss+xml, application/xml, text/xml, */*'
+          },
+          signal: AbortSignal.timeout(5000) 
+        });
+        
+        return { ...rss, active: response.ok };
+      } catch (error) {
+        return { ...rss, active: false };
+      }
+    }));
 
-  res.json({
-    total: results.length,
-    activeCount: results.filter(r => r.active).length,
-    inactive: results.filter(r => !r.active)
-  });
+    res.json({
+      total: results.length,
+      activeCount: results.filter(r => r.active).length,
+      inactive: results.filter(r => !r.active)
+    });
+
+  } catch (error) {
+    console.error("--- ERROR EN STATS RSS ---", error.message);
+    res.status(500).json({ error: "Error al verificar el estado de los RSS" });
+  }
 });
 
 
