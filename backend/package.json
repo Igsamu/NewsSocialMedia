@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "backend",
   "version": "1.0.0",
   "description": "",
@@ -19,6 +19,5 @@
     "dotenv": "^17.2.4",
     "express": "^5.2.1",
     "mysql2": "^3.17.0",
-    "rss-parser": "^3.13.0"
-  }
-}
+    "rss-parser": "^3.13.0",\n    "express-validator": "^7.0.1",\n    "jsonwebtoken": "^9.0.0"\n  }\n}
+
