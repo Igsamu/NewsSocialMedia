@@ -239,6 +239,16 @@ router.get("/stats/rss", async (req, res) => {
   }
 });
 
+router.get("/users", async (req, res) => {
+  try {
+    const [rows] = await pool.execute("SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios");
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error al recuperar los usuarios" });
+  }
+});
+
 router.delete("/user/:userId", async (req, res) => {
   const { userId } = req.params;
   try {
