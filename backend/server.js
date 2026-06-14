@@ -29,7 +29,12 @@ app.use(limiter);
 if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
 
 // CORS configurado desde .env o por defecto abierto (ajustar en producción)
-const corsOptions = { origin: process.env.CORS_ORIGIN || '*' };
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || '*',
+  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
+  allowedHeaders: ['Authorization','Content-Type'],
+  credentials: true
+};
 if (process.env.NODE_ENV === 'production' && (corsOptions.origin === '*' || !process.env.CORS_ORIGIN)) {
   console.warn('CORS_ORIGIN is not set for production; consider restricting allowed origins');
 }
