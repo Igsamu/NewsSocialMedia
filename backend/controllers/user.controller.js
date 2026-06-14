@@ -1,6 +1,5 @@
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 
 module.exports = {
   updateUser: async (req, res) => {
@@ -45,16 +44,14 @@ module.exports = {
       });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Error al registrar el usuario" });
+      res.status(502).json({ error: "Error al registrar el usuario", detalle: err.message });
     }
   },
 
   getUser: async (req, res) => {
-    // Allow fetching current user when authenticated without providing userId
-    let { userId } = req.query;
+    const { userId } = req.query;
     try {
-      if (!userId && req.user) userId = req.user.id;
-      if (!userId) return res.status(400).json({ error: 'Falta userId o no estás autenticado' });
+      if (!userId) return res.status(400).json({ error: 'Falta userId' });
 
       const [rows] = await pool.execute(
         "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
@@ -66,23 +63,7 @@ module.exports = {
       res.json({ user: rows[0] });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Error al recuperar los datos del usuario" });
-    }
-  },
-
-  me: async (req, res) => {
-    // New endpoint: returns the authenticated user's data based on token
-    try {
-      if (!req.user) return res.status(401).json({ error: 'No token provided' });
-      const [rows] = await pool.execute(
-        "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
-        [req.user.id]
-      );
-      if (!rows || rows.length === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
-      res.json({ user: rows[0] });
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ error: 'Error al recuperar el usuario autenticado' });
+      res.status(502).json({ error: "Error al recuperar los datos del usuario", detalle: err.message });
     }
   },
 
@@ -129,24 +110,17 @@ module.exports = {
       if (!isPasswordValid) {
         return res.status(400).json({ error: "Contraseña incorrecta" });
       }
-      const token = jwt.sign({ id: user.id, rol: user.rol }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '7d' });
-      // Set token as secure HttpOnly cookie for browsers
-      res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7*24*60*60*1000 });
-      // Also set a non-HttpOnly token cookie as a fallback so frontends that cannot use credentials can read it (less secure)
-      res.cookie('token_public', token, { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7*24*60*60*1000 });
-      res.set('Access-Control-Expose-Headers', 'Authorization');
 
       res.json({
         message: "Login exitoso",
         userId: user.id,
-        rol: user.rol,
-        token
+        rol: user.rol
       });
     } catch (err) {
       console.error('--- ERROR CRÍTICO EN LOGIN ---');
       console.error('Mensaje:', err.message);
       console.error('Stack:', err.stack);
-      res.status(500).json({ error: "Error interno", detalle: err.message });
+      res.status(502).json({ error: "Error interno en login", detalle: err.message });
     }
   },
 

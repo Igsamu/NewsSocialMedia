@@ -9,5 +9,19 @@ const pool = mysql.createPool({
   ssl: { rejectUnauthorized: false }
 });
 
-module.exports = pool.promise();
+const exported = pool.promise();
+
+// testConnection helper: used at startup to fail fast if DB unreachable
+exported.testConnection = async () => {
+  try {
+    // simple lightweight check
+    await pool.promise().query('SELECT 1');
+    return true;
+  } catch (e) {
+    // rethrow to allow caller to decide (log/exit)
+    throw e;
+  }
+};
+
+module.exports = exported;
 

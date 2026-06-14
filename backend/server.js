@@ -3,7 +3,6 @@ const express = require('express');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const morgan = require('morgan');
-const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const axios = require('axios');
 const userRoutes = require('./routes/user.routes');
@@ -128,6 +127,18 @@ const shutdown = async () => {
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Servidor escuchando en ${PORT}`);
-});
+const start = async () => {
+  try {
+    await dbPool.testConnection();
+    console.log('DB conectado correctamente');
+  } catch (e) {
+    console.error('Fallo al conectar a la base de datos:', e && e.message ? e.message : e);
+    process.exit(1);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Servidor escuchando en ${PORT}`);
+  });
+};
+
+start();
