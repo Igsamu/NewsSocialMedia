@@ -132,6 +132,10 @@ module.exports = {
       const token = jwt.sign({ id: user.id, rol: user.rol }, process.env.JWT_SECRET || 'devsecret', { expiresIn: '7d' });
       // Set token as secure HttpOnly cookie for browsers
       res.cookie('token', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7*24*60*60*1000 });
+      // Also set a non-HttpOnly token cookie as a fallback so frontends that cannot use credentials can read it (less secure)
+      res.cookie('token_public', token, { httpOnly: false, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 7*24*60*60*1000 });
+      res.set('Access-Control-Expose-Headers', 'Authorization');
+
       res.json({
         message: "Login exitoso",
         userId: user.id,
