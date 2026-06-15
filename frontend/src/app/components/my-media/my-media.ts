@@ -1,7 +1,7 @@
 import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -13,7 +13,7 @@ import { forkJoin } from 'rxjs';
   styleUrl: './my-media.css',
 })
 export class MyMedia {
-  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly router = inject(Router);
 
   rssList = signal<any[]>([]);
@@ -50,8 +50,8 @@ export class MyMedia {
     if (!this.userId) return;
 
     forkJoin({
-      todas: this.authService.getRss(),
-      usuario: this.authService.getUserRss(this.userId)
+      todas: this.userService.getRss(),
+      usuario: this.userService.getUserRss(this.userId)
     }).subscribe({
       next: (res: any) => {
         const todas = res.todas?.rss || res.todas || [];
@@ -87,7 +87,7 @@ export class MyMedia {
       .filter(r => r.seleccionado)
       .map(r => r.id);
 
-    this.authService.setUserRss(this.userId, idsSeleccionados).subscribe({
+    this.userService.setUserRss(this.userId, idsSeleccionados).subscribe({
       next: () => {
         this.router.navigate(['/main']);
       },

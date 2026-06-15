@@ -1,7 +1,7 @@
 import { Component, signal, inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 import { forkJoin, Observable } from 'rxjs';
 
 @Component({
@@ -12,7 +12,7 @@ import { forkJoin, Observable } from 'rxjs';
   styleUrl: './explore.css'
 })
 export class Explore implements OnInit {
-  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly platformId = inject(PLATFORM_ID);
 
   noticias = signal<any[]>([]);
@@ -26,7 +26,7 @@ export class Explore implements OnInit {
 
   private cargarExplorar(): void {
     this.loading.set(true);
-    this.authService.getRss().subscribe({
+    this.userService.getRss().subscribe({
       next: (res: any) => {
         const fuentes = res.rss || res;
         this.obtenerNoticiasDeFuentes(fuentes);
@@ -37,7 +37,7 @@ export class Explore implements OnInit {
 
   private obtenerNoticiasDeFuentes(fuentes: any[]): void {
     const seleccionFuentes = [...fuentes].sort(() => 0.5 - Math.random()).slice(0, 8);
-    const peticiones: Observable<string>[] = seleccionFuentes.map(f => this.authService.getFeedContent(f.link));
+    const peticiones: Observable<string>[] = seleccionFuentes.map(f => this.userService.getFeedContent(f.link));
 
     forkJoin<string[]>(peticiones).subscribe({
       next: (xmls) => {

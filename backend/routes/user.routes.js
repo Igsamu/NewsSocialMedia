@@ -5,7 +5,7 @@ const userController = require('../controllers/user.controller');
 const contentController = require('../controllers/content.controller');
 const { validate } = require('../middlewares/validation.middleware');
 
-// User-related (no token-based auth)
+// User-related
 router.put('/update-user', userController.updateUser);
 router.post('/register', [
   body('nombre').notEmpty(),
@@ -20,7 +20,7 @@ router.post('/login', [ body('correo').isEmail(), body('password').notEmpty(), v
 router.get('/users', userController.getUsers);
 router.delete('/user/:userId', userController.deleteUser);
 
-// Content / RSS / Admin (no token checks)
+// Content / RSS / Admin
 router.post('/add-rss', contentController.addRss);
 router.get('/rss', contentController.getRss);
 router.get('/user-rss', contentController.getUserRss);

@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdminService } from '../../services/admin';
-import { AdminStats } from '../../auth/models/admin';
+import { AdminService } from '../../../utils/services/admin.service';
+import { AdminStats } from '../../../utils/models/admin.model';
 
 @Component({
   selector: 'app-admin-dashboard',

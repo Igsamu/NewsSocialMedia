@@ -2,7 +2,7 @@ import { Component, OnInit, inject, PLATFORM_ID, HostListener, ChangeDetectorRef
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 
 interface FuenteRSS {
   id: number;
@@ -24,7 +24,7 @@ interface NoticiaAzar {
   styleUrl: './sidebar-right.css',
 })
 export class SidebarRight implements OnInit {
-  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -59,8 +59,8 @@ export class SidebarRight implements OnInit {
     if (!this.userId) return;
 
     forkJoin({
-      todos: this.authService.getRss(),
-      usuario: this.authService.getUserRss(this.userId)
+      todos: this.userService.getRss(),
+      usuario: this.userService.getUserRss(this.userId)
     }).subscribe({
       next: (data: { todos: any, usuario: any }) => {
         const todosRss = data.todos.rss || data.todos || [];
@@ -82,7 +82,7 @@ export class SidebarRight implements OnInit {
   private cargarNoticiasAzar(fuentes: FuenteRSS[]): void {
     const fuenteAleatoria = fuentes[Math.floor(Math.random() * fuentes.length)];
 
-    this.authService.getFeedContent(fuenteAleatoria.link).subscribe({
+    this.userService.getFeedContent(fuenteAleatoria.link).subscribe({
       next: (xml: string) => {
         if (typeof DOMParser !== 'undefined') {
           const parser = new DOMParser();

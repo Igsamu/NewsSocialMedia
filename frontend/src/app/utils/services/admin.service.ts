@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AdminStats } from '../auth/models/admin';
+import { AdminStats } from '../models/admin.model';
 
 @Injectable({ 
   providedIn: 'root' 

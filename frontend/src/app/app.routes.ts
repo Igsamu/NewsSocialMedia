@@ -1,18 +1,18 @@
 import { Routes } from "@angular/router";
-import { Login } from "./auth/login/login";
-import { Register } from "./auth/register/register";
-import { RssSelection } from "./auth/rss-selection/rss-selection";
+import { Login } from "./pages/login/login/login";
+import { Register } from "./pages/login/register/register";
+import { RssSelection } from "./pages/login/rss-selection/rss-selection";
 import { Profile } from "./components/profile/profile";
 import { Main } from "./pages/main/main";
 import { FeedContainerComponent } from "./components/feed-container/feed-container";
 import { MyMedia } from "./components/my-media/my-media";
 import { RssMainView } from "./components/rss-main-view/rss-main-view";
 import { Explore } from "./components/explore/explore";
-import { AdminLayout } from "./admin/admin-layout/admin-layout";
-import { AdminDashboard } from "./admin/admin-dashboard/admin-dashboard";
-import { UserManagement } from "./admin/user-management/user-management";
-import { RssManagement } from "./admin/rss-management/rss-management";
-import { adminAuthGuard } from "./guards/admin-auth-guard";
+import { AdminLayout } from "./pages/admin/admin-layout/admin-layout";
+import { AdminDashboard } from "./pages/admin/admin-dashboard/admin-dashboard";
+import { UserManagement } from "./pages/admin/user-management/user-management";
+import { RssManagement } from "./pages/admin/rss-management/rss-management";
+import { adminAuthGuard } from "./utils/guards/admin-auth-guard";
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },

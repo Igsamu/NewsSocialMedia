@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../../services/admin';
+import { AdminService } from '../../../utils/services/admin.service';
 
 @Component({
   selector: 'app-rss-management',
@@ -14,7 +14,6 @@ export class RssManagement implements OnInit {
   rssList: any[] = [];
   loading = false;
 
-  // Modelo para el formulario de creación
   nuevaRss = {
     medio: '',
     link: '',
@@ -60,7 +59,7 @@ export class RssManagement implements OnInit {
       next: () => {
         alert('Fuente RSS añadida correctamente.');
         this.nuevaRss = { medio: '', link: '', imagen: '', categorias: '' }; // Limpiar formulario
-        this.cargarRss(); // Recargar tabla
+        this.cargarRss();
       },
       error: (err) => {
         console.error(err);

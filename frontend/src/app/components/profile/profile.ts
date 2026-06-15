@@ -1,8 +1,7 @@
-import { Component, signal, inject, afterNextRender } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { UserService } from '../../utils/userService';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 
 @Component({
   selector: 'app-profile',
@@ -13,7 +12,6 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class Profile {
   private readonly userService = inject(UserService);
-  private readonly authService = inject(AuthService);
 
   usuario = signal<any>({});
   modoEdicion = signal(false);
@@ -31,7 +29,7 @@ export class Profile {
   }
 
   cargarDatos(id: number) {
-    this.authService.getUser(id).subscribe({
+    this.userService.getUserById(id).subscribe({
       next: (res) => {
         const datos = res?.user;
         if (datos) {
@@ -47,7 +45,7 @@ export class Profile {
   }
 
   guardarCambios() {
-    this.authService.updateUser(this.usuario()).subscribe({
+    this.userService.updateUser(this.usuario()).subscribe({
       next: () => {
         this.modoEdicion.set(false);
       },

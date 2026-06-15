@@ -1,9 +1,9 @@
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../auth.service';
 import { Router } from '@angular/router';
-import { ThemeToggleComponent } from '../../components/theme-toggle/theme-toggle';
+import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle';
+import { UserService } from '../../../utils/services/user.service';
 
 @Component({
   selector: 'app-rss-selection',
@@ -17,7 +17,7 @@ export class RssSelection implements OnInit {
   userId: number | null = null;
 
   constructor(
-    private readonly authService: AuthService,
+    private readonly userService: UserService,
     private readonly router: Router,
     private readonly cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private readonly platformId: Object
@@ -32,7 +32,7 @@ export class RssSelection implements OnInit {
   }
 
   private cargarListaRss(): void {
-    this.authService.getRss().subscribe({
+    this.userService.getRss().subscribe({
       next: (res: any) => {
         const listadoOriginal = res.rss || res;
         this.mapearRss(listadoOriginal);
@@ -60,7 +60,7 @@ export class RssSelection implements OnInit {
       .filter(r => r.seleccionado)
       .map(r => r.id);
 
-    this.authService.setUserRss(this.userId, idsSeleccionados).subscribe({
+    this.userService.setUserRss(this.userId, idsSeleccionados).subscribe({
       next: () => {
         this.router.navigate(['/main']);
       },

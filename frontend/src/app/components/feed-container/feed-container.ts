@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 import { forkJoin, Observable, interval, Subscription } from 'rxjs';
 
 @Component({
@@ -12,7 +12,7 @@ import { forkJoin, Observable, interval, Subscription } from 'rxjs';
   styleUrl: './feed-container.css'
 })
 export class FeedContainerComponent implements OnInit, OnDestroy {
-  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly platformId = inject(PLATFORM_ID);
   
   private feedSubscription?: Subscription;
@@ -47,7 +47,7 @@ export class FeedContainerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.authService.getUserRss(userId).subscribe({
+    this.userService.getUserRss(userId).subscribe({
       next: (res: any) => this.procesarFuentes(res.rss || []),
       error: () => this.cargando.set(false)
     });
@@ -59,7 +59,7 @@ export class FeedContainerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const peticiones: Observable<string>[] = fuentes.map(f => this.authService.getFeedContent(f.link));
+    const peticiones: Observable<string>[] = fuentes.map(f => this.userService.getFeedContent(f.link));
 
     forkJoin<string[]>(peticiones).subscribe({
       next: (xmls) => {
