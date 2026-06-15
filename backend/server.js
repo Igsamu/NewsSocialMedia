@@ -1,126 +1,143 @@
-require('dotenv').config();
-const express = require('express');
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const morgan = require('morgan');
-const cors = require('cors');
-const axios = require('axios');
-const userRoutes = require('./routes/user.routes');
-const dbPool = require('./src/config/db');
+require("dotenv").config();
+const express = require("express");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const morgan = require("morgan");
+const cors = require("cors");
+const axios = require("axios");
+const userRoutes = require("./routes/user.routes");
+const dbPool = require("./src/config/db");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.disable('x-powered-by');
-app.set('trust proxy', 1);
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
 // 1. Capa de seguridad base para cabeceras HTTP
 app.use(helmet());
 
-// 2. CONFIGURACIÓN DE CORS (Debe ejecutarse antes que cualquier respuesta del Limiter)
-const rawCors = process.env.CORS_ORIGIN || '';
-const allowedOrigins = rawCors.split(',').map(s => s.trim()).filter(Boolean);
+// 2. CONFIGURACIÓN DE CORS
+const rawCors = process.env.CORS_ORIGIN || "";
+const allowedOrigins = rawCors
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const corsOptions = {
-  origin: function(origin, callback) {
+  origin: function (origin, callback) {
     if (!origin) return callback(null, true);
     if (allowedOrigins.length === 0) {
       return callback(null, true);
     }
-    if (allowedOrigins.includes(origin) || allowedOrigins.includes(new URL(origin).hostname)) return callback(null, true);
-    return callback(new Error('Not allowed by CORS'));
+    if (
+      allowedOrigins.includes(origin) ||
+      allowedOrigins.includes(new URL(origin).hostname)
+    )
+      return callback(null, true);
+    return callback(new Error("Not allowed by CORS"));
   },
-  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
-  allowedHeaders: ['Authorization','Content-Type'],
-  credentials: Boolean(allowedOrigins.length)
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Authorization", "Content-Type"],
+  credentials: Boolean(allowedOrigins.length),
 };
 
 app.use((req, res, next) => {
   cors(corsOptions)(req, res, (err) => {
     if (err) {
-      console.warn('CORS check failed:', err.message);
-      return res.status(403).json({ error: 'CORS not allowed' });
+      console.warn("CORS check failed:", err.message);
+      return res.status(403).json({ error: "CORS not allowed" });
     }
     next();
   });
 });
 
-// 3. LIMITADOR DE PETICIONES (Ajustado para demandas concurrentes altas de RSS)
+// 3. LIMITADOR DE PETICIONE
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // Ventana de 15 minutos
-  max: Number(process.env.RATE_MAX) || (process.env.NODE_ENV === 'production' ? 1500 : 5000), 
+  max:
+    Number(process.env.RATE_MAX) ||
+    (process.env.NODE_ENV === "production" ? 1500 : 5000),
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: "Demasiadas solicitudes desde esta IP, por favor intente más tarde." }
+  message: {
+    error: "Demasiadas solicitudes desde esta IP, por favor intente más tarde.",
+  },
 });
 app.use(limiter);
 
 // 4. Middlewares de lectura de datos y Logs
 app.use(express.json());
-if (process.env.NODE_ENV === 'production') app.use(morgan('combined')); else app.use(morgan('dev'));
+if (process.env.NODE_ENV === "production") app.use(morgan("combined"));
+else app.use(morgan("dev"));
 
-app.get('/api/proxy-rss', async (req, res) => {
+app.get("/api/proxy-rss", async (req, res) => {
   const { url } = req.query;
-  if (!url) return res.status(400).send('Falta URL');
+  if (!url) return res.status(400).send("Falta URL");
 
   try {
     const response = await axios.get(url, {
-      responseType: 'text',
-      headers: { 
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
+      responseType: "text",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:124.0) Gecko/20100101 Firefox/124.0",
+        Accept:
+          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3",
+        "Cache-Control": "no-cache",
+        Pragma: "no-cache",
       },
-      maxRedirects: 5 // Para evitar el 404 si la URL se mueve
+      maxRedirects: 5, // Para evitar el 404 si la URL se mueve
     });
-    
-    res.set('Content-Type', 'text/xml');
+
+    res.set("Content-Type", "text/xml");
     res.send(response.data);
   } catch (error) {
     console.error(`Error en ${url}:`, error.message);
-    res.send('<?xml version="1.0" encoding="UTF-8"?><rss><channel></channel></rss>');
+    res.send(
+      '<?xml version="1.0" encoding="UTF-8"?><rss><channel></channel></rss>',
+    );
   }
 });
 
 // 6. Enrutador secundario de usuarios y contenidos
-app.use('/api', userRoutes);
+app.use("/api", userRoutes);
 
-// Manejador para rutas globales no encontradas
-app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+app.use((req, res) => res.status(404).json({ error: "Not found" }));
 
-// Manejador centralizado de errores del servidor
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
-  res.status(err.status || 500).json({ error: 'Internal Server Error' });
+  console.error("Unhandled error:", err);
+  res.status(err.status || 500).json({ error: "Internal Server Error" });
 });
 
-// Cierre limpio de procesos (Graceful shutdown)
+// Cierre limpio de procesos
 const shutdown = async () => {
-  console.log('Shutting down server...');
+  console.log("Shutting down server...");
   try {
     await dbPool.end();
-    console.log('DB pool closed.');
+    console.log("DB pool closed.");
   } catch (e) {
-    console.error('Error closing DB pool', e);
+    console.error("Error closing DB pool", e);
   }
   process.exit(0);
 };
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
 
 // Inicialización de la pasarela y conexiones
 const start = async () => {
   try {
     await dbPool.testConnection();
-    console.log('DB conectado correctamente');
+    console.log("DB conectado correctamente");
   } catch (e) {
-    console.error('Fallo al conectar a la base de datos:', e && e.message ? e.message : e);
+    console.error(
+      "Fallo al conectar a la base de datos:",
+      e && e.message ? e.message : e,
+    );
     process.exit(1);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, "0.0.0.0", () => {
     console.log(`Servidor escuchando en ${PORT}`);
   });
 };

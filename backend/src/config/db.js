@@ -13,11 +13,9 @@ const exported = pool.promise();
 
 exported.testConnection = async () => {
   try {
-    // simple lightweight check
     await pool.promise().query('SELECT 1');
     return true;
   } catch (e) {
-    // rethrow to allow caller to decide (log/exit)
     throw e;
   }
 };

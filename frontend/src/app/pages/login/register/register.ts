@@ -2,10 +2,10 @@ import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
-import { AuthService } from '../auth.service';
+import { AuthService } from '../../../utils/services/auth.service';
+import { UserService } from '../../../utils/services/user.service';
 import { firstValueFrom } from 'rxjs';
-import { UserService } from '../../utils/userService';
-import { ThemeToggleComponent } from '../../components/theme-toggle/theme-toggle';
+import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-register',
@@ -113,13 +113,7 @@ export class Register {
   private finalizarRegistro(respuesta: any) {
     const id = respuesta?.userId || respuesta?.idUsuario;
     if (id) {
-      if (this.userService) {
-        this.userService.setUserId(id);
-      }
-      
-      if (isPlatformBrowser(this.platformId)) {
-        localStorage.setItem('usuario_id', id.toString());
-      }
+      this.userService.setUserId(id);
       this.router.navigate(['/rss-selection']);
     }
   }

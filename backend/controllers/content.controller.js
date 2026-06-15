@@ -29,8 +29,6 @@ module.exports = {
         "SELECT id, medio, link, imagen, categorias FROM rss",
       );
 
-      // BUENA PRÁCTICA: Devolvemos siempre un estado 200 con la lista (aunque esté vacía)
-      // para evitar romper las suscripciones observables de Angular con un código 404.
       res.json({ rss: rows || [] });
     } catch (err) {
       console.error(err);

@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdminService } from '../../services/admin';
+import { AdminService } from '../../../utils/services/admin.service';
 
 @Component({
   selector: 'app-user-management',

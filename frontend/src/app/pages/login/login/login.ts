@@ -1,17 +1,17 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../auth.service';
+import { AuthService } from '../../../utils/services/auth.service';
 import { Router, RouterLink } from '@angular/router';
-import { UserService } from '../../utils/userService';
-import { ThemeToggleComponent } from '../../components/theme-toggle/theme-toggle';
+import { UserService } from '../../../utils/services/user.service';
+import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './login.html',
-  styleUrls: ['./login.css'],
+  styleUrl: './login.css',
 })
 export class Login {
   correo = '';
@@ -28,11 +28,14 @@ export class Login {
     this.authService.login(this.correo, this.password).subscribe({
       next: (res: any) => {
         this.userService.setUserId(res.userId);
-        this.userService.fetchUserData(res.userId).subscribe(() => {
-          if (res.rol === 'admin') {
-            this.router.navigate(['/admin']);
-          } else {
-            this.router.navigate(['/main']);
+        
+        this.userService.fetchUserData(res.userId).subscribe({
+          next: () => {
+            if (res.rol === 'admin') {
+              this.router.navigate(['/admin']);
+            } else {
+              this.router.navigate(['/main']);
+            }
           }
         });
       },

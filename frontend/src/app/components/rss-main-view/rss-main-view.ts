@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { AuthService } from '../../auth/auth.service';
+import { UserService } from '../../utils/services/user.service';
 
 @Component({
   selector: 'app-rss-main-view',
@@ -12,7 +12,7 @@ import { AuthService } from '../../auth/auth.service';
 })
 export class RssMainView implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly authService = inject(AuthService);
+  private readonly userService = inject(UserService);
   private readonly platformId = inject(PLATFORM_ID);
 
   medioNombre = signal('');
@@ -31,13 +31,13 @@ export class RssMainView implements OnInit {
 
   cargarNoticiasDelMedio() {
     this.loading.set(true);
-    this.authService.getRss().subscribe((fuentes: any) => {
+    this.userService.getRss().subscribe((fuentes: any) => {
       const lista = fuentes.rss || fuentes;
       const fuente = lista.find((f: any) => f.medio === this.medioNombre());
 
       if (fuente) {
         this.medioLogo.set(fuente.imagen);
-        this.authService.getFeedContent(fuente.link).subscribe({
+        this.userService.getFeedContent(fuente.link).subscribe({
           next: (xml: string) => {
             if (typeof DOMParser !== 'undefined') {
               const parser = new DOMParser();

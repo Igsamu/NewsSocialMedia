@@ -1,7 +1,8 @@
 import { Component, inject, signal, afterNextRender } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
-import { AuthService } from '../../auth/auth.service';
+import { AuthService } from '../../utils/services/auth.service';
+import { UserService } from '../../utils/services/user.service';
 
 interface UsuarioData {
   id: number;
@@ -19,9 +20,8 @@ interface UsuarioData {
   styleUrl: './sidebar-left.css',
 })
 export class SidebarLeft {
-  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-
+  private readonly userService = inject(UserService);
   usuarioActivo = signal<UsuarioData | undefined>(undefined);
 
   constructor() {
@@ -36,7 +36,7 @@ export class SidebarLeft {
     if (idGuardado) {
       const userId = Number(idGuardado);
 
-      this.authService.getUser(userId).subscribe({
+      this.userService.getUserById(userId).subscribe({
         next: (res) => {
           this.usuarioActivo.set(res.user);
         },
