@@ -35,21 +35,37 @@ export class Register {
 
   async register() {
     this.errorMsg = '';
+    
     if (!this.validarTodo()) {
       this.errorMsg = 'Por favor, revisa los errores en el formulario';
       return;
     }
 
     try {
+      // 1. Validación de Correo
+      console.log('Comprobando correo:', this.correo);
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
-      if (emailRes.exists) { this.errorMsg = 'El correo ya está registrado'; return; }
-
-      const nickFinal = this.nick?.trim() || null;
-      if (nickFinal) {
-        const nickRes: any = await firstValueFrom(this.authService.getNicks(nickFinal));
-        if (nickRes.exists) { this.errorMsg = 'Nick no disponible'; return; }
+      console.log('Respuesta check-email:', emailRes);
+      
+      if (emailRes && emailRes.exists === true) { 
+        this.errorMsg = 'El correo ya está registrado'; 
+        return; 
       }
 
+      // 2. Validación de Nick
+      const nickFinal = this.nick?.trim() || null;
+      if (nickFinal) {
+        console.log('Comprobando nick:', nickFinal);
+        const nickRes: any = await firstValueFrom(this.authService.getNicks(nickFinal));
+        console.log('Respuesta check-nicks:', nickRes);
+        if (nickRes && nickRes.exists === true) { 
+          this.errorMsg = 'Nick no disponible'; 
+          return; 
+        }
+      }
+
+      // 3. Petición para iniciar registro y enviar código
+      console.log('Enviando datos de registro al servidor...');
       const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
         nombre: this.nombre,
         nick: nickFinal,
@@ -57,19 +73,23 @@ export class Register {
         correo: this.correo,
         password: this.password
       }));
+      
+      console.log('Respuesta iniciarRegistro:', respuesta);
 
+      // 4. Cambiar de ventana si el token ha llegado
       if (respuesta && respuesta.tokenTemporal) {
         this.tokenTemporal = respuesta.tokenTemporal;
         this.datosPendientes = respuesta.datosPendientes;
         this.codigoEnviado = true;
-        this.cdr.detectChanges();
+        this.cdr.detectChanges(); // Fuerza la actualización visual al bloque @else
+        console.log('¡Ventana cambiada con éxito! Estado codigoEnviado:', this.codigoEnviado);
       } else {
-        this.errorMsg = "Error en la respuesta del servidor";
+        this.errorMsg = "El servidor no devolvió el token de verificación.";
       }
 
     } catch (error: any) {
-      console.error("Error completo:", error);
-      this.errorMsg = error?.error?.error || 'Error al iniciar el registro. Revisa la consola.';
+      console.error("Error detectado en el flujo de registro:", error);
+      this.errorMsg = error?.error?.error || 'Error al conectar con el servidor de Render.';
     }
   }
 
