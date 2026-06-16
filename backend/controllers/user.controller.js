@@ -42,6 +42,7 @@ module.exports = {
 
       res.json({
         message: "Usuario registrado exitosamente",
+        tokenTemporal,
         userId: result.insertId,
       });
     } catch (err) {
