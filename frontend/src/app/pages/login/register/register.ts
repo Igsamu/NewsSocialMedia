@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
@@ -18,7 +18,9 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
+  private readonly cdr = inject(ChangeDetectorRef); // Inyección para forzar actualización de vista
 
+  // Estados del formulario
   nombre = '';
   nick = '';
   fechaNacimiento = '';
@@ -27,6 +29,7 @@ export class Register {
   confirmPassword = '';
   errorMsg = '';
 
+  // Estados de verificación
   codigoEnviado = false;
   codigoIntroducido = '';
   tokenTemporal = '';
@@ -40,6 +43,7 @@ export class Register {
     }
 
     try {
+      // 1. Validaciones previas
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
       if (emailRes.exists) { this.errorMsg = 'El correo ya está registrado'; return; }
 
@@ -49,6 +53,7 @@ export class Register {
         if (nickRes.exists) { this.errorMsg = 'Nick no disponible'; return; }
       }
 
+      // 2. Iniciar registro
       const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
         nombre: this.nombre,
         nick: nickFinal,
@@ -57,12 +62,19 @@ export class Register {
         password: this.password
       }));
 
-      this.tokenTemporal = respuesta.tokenTemporal;
-      this.datosPendientes = respuesta.datosPendientes;
-      this.codigoEnviado = true;
+      // 3. Actualizar estado y forzar refresco de UI
+      if (respuesta && respuesta.tokenTemporal) {
+        this.tokenTemporal = respuesta.tokenTemporal;
+        this.datosPendientes = respuesta.datosPendientes;
+        this.codigoEnviado = true;
+        this.cdr.detectChanges(); // <--- IMPORTANTE: Fuerza el cambio al bloque @else en HTML
+      } else {
+        this.errorMsg = "Error en la respuesta del servidor";
+      }
 
     } catch (error) {
-      this.errorMsg = 'Error al iniciar el registro';
+      console.error("Error completo:", error);
+      this.errorMsg = 'Error al iniciar el registro. Revisa la consola.';
     }
   }
 
@@ -85,6 +97,7 @@ export class Register {
     }
   }
 
+  // Helpers de validación
   private validarTodo(): boolean {
     return (
       this.nombre !== '' &&
