@@ -13,7 +13,7 @@ async function enviarCodigoVerificacion(correo) {
   console.log("Token generado, llamando a Resend...");
   try {
     const result = await resend.emails.send({
-      from: "<onboarding@resend.dev>",
+      from: 'onboarding@resend.dev',
       to: correo,
       subject: "Tu código de verificación de cuenta",
       html: `

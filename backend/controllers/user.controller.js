@@ -34,7 +34,7 @@ module.exports = {
       res.json({
         message: "Código de verificación enviado",
         tokenTemporal,
-        datosPendientes: { nombre, nick, password, correo, fechaNacimiento }
+        datosPendientes: { nombre, nick, correo, fechaNacimiento }
       });
     } catch (err) {
       console.error(err);
