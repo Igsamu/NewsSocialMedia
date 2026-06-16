@@ -1,40 +1,55 @@
 const { Resend } = require("resend");
 const jwt = require("jsonwebtoken");
 
+console.log("LOG: Inicializando servicio de email...");
+console.log("API Key configurada:", !!process.env.RESEND_API_KEY);
+console.log("Email FROM:", process.env.EMAIL_FROM);
+
 const resend = new Resend(process.env.RESEND_API_KEY);
 const JWT_SECRET = process.env.JWT_SECRET || "clave_por_defecto";
 
 async function enviarCodigoVerificacion(correo) {
+  console.log(">>> [EMAIL SERVICE] Iniciando proceso para:", correo);
+  
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY no está configurada en las variables de entorno");
+  }
+  
   const codigo = Math.floor(100000 + Math.random() * 900000).toString();
+  const tokenTemporal = jwt.sign({ correo, codigo }, JWT_SECRET, { expiresIn: "1h" });
+  const emailFrom = process.env.EMAIL_FROM || 'onboarding@resend.dev';
 
-  const tokenTemporal = jwt.sign({ correo, codigo }, JWT_SECRET, {
-    expiresIn: "1h",
-  });
-  console.log("Token generado, llamando a Resend...");
   try {
+    console.log(">>> [EMAIL SERVICE] Enviando desde:", emailFrom);
+    console.log(">>> [EMAIL SERVICE] Enviando a:", correo);
+    console.log(">>> [EMAIL SERVICE] Código:", codigo);
+    
     const result = await resend.emails.send({
-      from: 'onboarding@resend.dev',
+      from: emailFrom,
       to: correo,
-      subject: "Tu código de verificación de cuenta",
-      html: `
-      <div style="font-family: sans-serif; padding: 20px; color: #333;">
-        <h2>¡Ya casi estás listo!</h2>
-        <p>Introduce el siguiente código en la pantalla de registro para verificar tu cuenta. Este código expirará en 1 hora.</p>
-        <div style="background-color: #f4f4f4; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 4px; border-radius: 4px; margin: 20px 0;">
-          ${codigo}
-        </div>
-        <p>Si no has intentado registrarte en nuestra plataforma, puedes ignorar este correo de forma segura.</p>
-      </div>
-    `,
+      subject: "Tu código de verificación",
+      html: `<p>Tu código de verificación es: <strong>${codigo}</strong></p><p>Este código expira en 1 hora.</p>`
     });
-    console.log("ÉXITO: Resend aceptó el envío. ID:", result.id);
+    
+    console.log(">>> [EMAIL SERVICE] Respuesta completa de Resend:", JSON.stringify(result, null, 2));
+    
+    if (result.error) {
+      console.error(">>> [EMAIL SERVICE] Error en resultado:", result.error);
+      throw new Error(result.error.message || "Error al enviar email");
+    }
+    
+    if (!result.id) {
+      console.error(">>> [EMAIL SERVICE] Sin ID en respuesta:", result);
+      throw new Error("No se recibió confirmación de envío de Resend");
+    }
+    
+    console.log(">>> [EMAIL SERVICE] ✓ Email enviado exitosamente. ID:", result.id);
     return tokenTemporal;
   } catch (error) {
-    console.error("ERROR CRÍTICO EN RESEND:", error);
-    throw error; // Esto debería reflejarse en los logs de Render
+    console.error(">>> [EMAIL SERVICE] Error crítico:", error);
+    console.error(">>> [EMAIL SERVICE] Stack:", error.stack);
+    throw error;
   }
-
-  return tokenTemporal;
 }
 
 module.exports = { enviarCodigoVerificacion };
