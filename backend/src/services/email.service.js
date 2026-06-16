@@ -1,23 +1,21 @@
-const { Resend } = require('resend');
-const jwt = require('jsonwebtoken');
+const { Resend } = require("resend");
+const jwt = require("jsonwebtoken");
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-const JWT_SECRET = process.env.JWT_SECRET || 'clave_por_defecto';
+const JWT_SECRET = process.env.JWT_SECRET || "clave_por_defecto";
 
 async function enviarCodigoVerificacion(correo) {
   const codigo = Math.floor(100000 + Math.random() * 900000).toString();
 
-  const tokenTemporal = jwt.sign(
-    { correo, codigo }, 
-    JWT_SECRET, 
-    { expiresIn: '1h' }
-  );
-
-  await resend.emails.send({
-    from: '<onboarding@resend.dev>',
-    to: correo,
-    subject: 'Tu código de verificación de cuenta',
-    html: `
+  const tokenTemporal = jwt.sign({ correo, codigo }, JWT_SECRET, {
+    expiresIn: "1h",
+  });
+  try {
+    await resend.emails.send({
+      from: "<onboarding@resend.dev>",
+      to: correo,
+      subject: "Tu código de verificación de cuenta",
+      html: `
       <div style="font-family: sans-serif; padding: 20px; color: #333;">
         <h2>¡Ya casi estás listo!</h2>
         <p>Introduce el siguiente código en la pantalla de registro para verificar tu cuenta. Este código expirará en 1 hora.</p>
@@ -26,8 +24,12 @@ async function enviarCodigoVerificacion(correo) {
         </div>
         <p>Si no has intentado registrarte en nuestra plataforma, puedes ignorar este correo de forma segura.</p>
       </div>
-    `, 
-  });
+    `,
+    });
+    console.log("Resend enviado con éxito. ID:", result.id);
+  } catch (error) {
+    console.error("Error al enviar con Resend:", error);
+  }
 
   return tokenTemporal;
 }
