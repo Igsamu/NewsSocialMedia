@@ -28,17 +28,23 @@ module.exports = {
   },
 
   register: async (req, res) => {
+    console.log(">>> [CONTROLLER] Registro iniciado para:", req.body.correo);
     const { nombre, nick, password, correo, fechaNacimiento } = req.body;
+    
     try {
       const tokenTemporal = await enviarCodigoVerificacion(correo);
+      
+      // Limpiamos la contraseña antes de devolver nada
+      const { password: _, ...datosSeguros } = req.body;
+      
       res.json({
         message: "Código de verificación enviado",
         tokenTemporal,
-        datosPendientes: { nombre, nick, correo, fechaNacimiento }
+        datosPendientes: datosSeguros
       });
     } catch (err) {
-      console.error(err);
-      res.status(502).json({ error: "Error al iniciar el registro", detalle: err.message });
+      console.error(">>> [CONTROLLER] Error:", err);
+      res.status(502).json({ error: "Error en el servidor", detalle: err.message });
     }
   },
 

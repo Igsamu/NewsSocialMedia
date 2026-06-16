@@ -13,6 +13,11 @@ router.post('/register', [
   body('password').isLength({ min: 6 }),
   validate
 ], userController.register);
+router.post('/verify-code', [
+  body('codigoIntroducido').notEmpty(),
+  body('tokenTemporal').notEmpty(),
+  validate
+], userController.verifyCode);
 router.get('/user', userController.getUser);
 router.get('/nicks', userController.checkNick);
 router.get('/check-email', userController.checkEmail);
