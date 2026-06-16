@@ -19,28 +19,26 @@ async function enviarCodigoVerificacion(correo) {
   const emailFrom = process.env.EMAIL_FROM || 'admin@trenx.es';
 
   try {    
-    const result = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: emailFrom,
       to: correo,
       subject: "Tu código de verificación",
       html: `<p>Tu código de verificación es: <strong>${codigo}</strong></p><p>Este código expira en 1 hora.</p>`
     });
     
-    if (result.error) {
-      console.error(">>> [EMAIL SERVICE] Error en resultado:", result.error);
-      throw new Error(result.error.message || "Error al enviar email");
+    if (error) {
+      console.error("Error Resend:", error);
+      throw new Error(error.message || "Error al enviar email");
     }
     
-    if (!result.id) {
-      console.error(">>> [EMAIL SERVICE] Sin ID en respuesta. Respuesta completa:", result);
-      throw new Error("No se recibió confirmación de envío de Resend. Verifica la API Key y el dominio de email.");
+    if (!data || !data.id) {
+      throw new Error("No se recibió confirmación de envío de Resend.");
     }
     
-    console.log(">>> [EMAIL SERVICE] ✓ Email enviado exitosamente. ID:", result.id);
     return tokenTemporal;
+
   } catch (error) {
-    console.error(">>> [EMAIL SERVICE] Error crítico:", error.message || error);
-    console.error(">>> [EMAIL SERVICE] Stack:", error.stack);
+    console.error("Error crítico:", error.message || error);
     throw error;
   }
 }
