@@ -14,7 +14,7 @@ async function enviarCodigoVerificacion(correo) {
   );
 
   await resend.emails.send({
-    from: 'Trenx <onboarding@resend.dev>',
+    from: '<onboarding@resend.dev>',
     to: correo,
     subject: 'Tu código de verificación de cuenta',
     html: `
