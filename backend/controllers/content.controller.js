@@ -3,32 +3,32 @@ const pool = require('../src/config/db');
 module.exports = {
   addRss: async (req, res) => {
     const { userId, rssIds } = req.body;
+    if (!userId) return res.status(400).json({ error: "El userId es obligatorio" });
+
     try {
       await pool.execute("DELETE FROM usuario_rss WHERE usuario_id = ?", [userId]);
 
       if (rssIds && rssIds.length > 0) {
-        const queries = rssIds.map((rssId) =>
-          pool.execute(
+        for (const rssId of rssIds) {
+          await pool.execute(
             "INSERT INTO usuario_rss (usuario_id, rss_id) VALUES (?, ?)",
-            [userId, rssId],
-          ),
-        );
-        await Promise.all(queries);
+            [userId, rssId]
+          );
+        }
       }
 
-      res.json({ message: "Fuentes actualizadas" });
+      res.json({ message: "Fuentes actualizadas con éxito" });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ error: "Error en el servidor" });
+      console.error("Error en addRss:", err);
+      res.status(500).json({ error: "Error en el servidor al actualizar fuentes" });
     }
   },
 
   getRss: async (req, res) => {
     try {
       const [rows] = await pool.execute(
-        "SELECT id, medio, link, imagen, categorias FROM rss",
+        "SELECT id, medio, link, imagen, categorias FROM rss"
       );
-
       res.json({ rss: rows || [] });
     } catch (err) {
       console.error(err);
@@ -45,7 +45,7 @@ module.exports = {
     try {
       const [rows] = await pool.execute(
         "SELECT r.id, r.medio, r.link, r.imagen, r.categorias FROM rss r JOIN usuario_rss ur ON r.id = ur.rss_id WHERE ur.usuario_id = ?",
-        [userId],
+        [userId]
       );
       res.json({ rss: rows || [] });
     } catch (err) {
@@ -57,7 +57,7 @@ module.exports = {
   statsUsers: async (req, res) => {
     try {
       const [rows] = await pool.execute("SELECT COUNT(*) as total FROM usuarios");
-      res.json({ total: rows[0].total });
+      res.json({ total: rows[0]?.total || 0 });
     } catch (err) {
       console.error('--- ERROR EN CONTEO DE USUARIOS ---', err.message);
       res.status(500).json({ error: "Error al contar los usuarios" });

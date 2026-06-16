@@ -4,9 +4,10 @@ const bcrypt = require('bcrypt');
 module.exports = {
   updateUser: async (req, res) => {
     const { id, nombre, nick, correo, password, fecha_nacimiento } = req.body;
+    if (!id) return res.status(400).json({ error: "El id de usuario es requerido" });
+
     try {
-      let query =
-        "UPDATE usuarios SET nombre = ?, nick = ?, correo = ?, fecha_nacimiento = ?";
+      let query = "UPDATE usuarios SET nombre = ?, nick = ?, correo = ?, fecha_nacimiento = ?";
       let params = [nombre, nick, correo, fecha_nacimiento];
 
       if (password && password.trim() !== "") {
@@ -27,7 +28,10 @@ module.exports = {
   },
 
   register: async (req, res) => {
-    const { nombre, nick, password, correo, fechaNacimiento } = req.body;
+    const { nombre, nick, password, correo, fecha_nacimiento, fechaNacimiento } = req.body;
+    const finalFecha = fecha_nacimiento || fechaNacimiento;
+
+    if (!password) return res.status(400).json({ error: "La contraseña es obligatoria" });
 
     try {
       const hashedPassword = await bcrypt.hash(password, 10);
@@ -35,7 +39,7 @@ module.exports = {
 
       const [result] = await pool.execute(
         "INSERT INTO usuarios (nombre, nick, password, correo, fecha_nacimiento) VALUES (?, ?, ?, ?, ?)",
-        [nombre, nickNormalizado, hashedPassword, correo, fechaNacimiento],
+        [nombre, nickNormalizado, hashedPassword, correo, finalFecha],
       );
 
       res.json({
@@ -44,18 +48,18 @@ module.exports = {
       });
     } catch (err) {
       console.error(err);
-      res.status(502).json({ error: "Error al registrar el usuario", detalle: err.message });
+      res.status(500).json({ error: "Error al registrar el usuario", detalle: err.message });
     }
   },
 
   verifyCode: async (req, res) => {
-    return res.status(400).json({ error: "Método deshabilitado" });
+    return res.status(400).json({ error: "Método deshabilitado transicionalmente" });
   },
 
   getUser: async (req, res) => {
     const { userId } = req.query;
     try {
-      if (!userId) return res.status(400).json({ error: 'Falta userId' });
+      if (!userId) return res.status(400).json({ error: 'Falta el parámetro userId' });
 
       const [rows] = await pool.execute(
         "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
@@ -67,7 +71,7 @@ module.exports = {
       res.json({ user: rows[0] });
     } catch (err) {
       console.error(err);
-      res.status(502).json({ error: "Error al recuperar los datos del usuario", detalle: err.message });
+      res.status(500).json({ error: "Error al recuperar los datos del usuario", detalle: err.message });
     }
   },
 
@@ -107,12 +111,12 @@ module.exports = {
         [correo],
       );
       if (rows.length === 0) {
-        return res.status(400).json({ error: "Correo no registrado" });
+        return res.status(400).json({ error: "Correo o contraseña incorrectos" });
       }
       const user = rows[0];
       const isPasswordValid = await bcrypt.compare(password, user.password);
       if (!isPasswordValid) {
-        return res.status(400).json({ error: "Contraseña incorrecta" });
+        return res.status(400).json({ error: "Correo o contraseña incorrectos" });
       }
 
       res.json({
@@ -121,10 +125,7 @@ module.exports = {
         rol: user.rol
       });
     } catch (err) {
-      console.error('--- ERROR CRÍTICO EN LOGIN ---');
-      console.error('Mensaje:', err.message);
-      console.error('Stack:', err.stack);
-      res.status(502).json({ error: "Error interno en login", detalle: err.message });
+      res.status(500).json({ error: "Error interno en login" });
     }
   },
 
