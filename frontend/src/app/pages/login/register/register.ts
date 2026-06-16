@@ -1,5 +1,5 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser, CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../../utils/services/auth.service';
@@ -15,52 +15,25 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
   styleUrl: './register.css',
 })
 export class Register {
-  nombre: string = '';
-  nick: string = '';
-  fechaNacimiento: string = '';
-  correo: string = '';
-  password: string = '';
-  confirmPassword: string = '';
-  errorMsg: string = '';
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly userService = inject(UserService);
 
-  constructor(
-    private readonly authService: AuthService,
-    private readonly router: Router,
-    private readonly userService: UserService,
-    @Inject(PLATFORM_ID) private readonly platformId: Object
-  ) {}
+  nombre = '';
+  nick = '';
+  fechaNacimiento = '';
+  correo = '';
+  password = '';
+  confirmPassword = '';
+  errorMsg = '';
 
-  isValidEmail(email: string): boolean {
-    const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regexEmail.test(email);
-  }
-
-  isValidPassword(password: string): boolean {
-    const regexPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    return regexPassword.test(password);
-  }
-
-  isValidDate(dateString: string): boolean {
-    if (!dateString) return false;
-    const today = new Date();
-    const birthDate = new Date(dateString);
-    if (birthDate > today) return false;
-
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age >= 16;
-  }
-
-  isValidPasswordsMatch(password: string, confirmPassword: string): boolean {
-    return password === confirmPassword;
-  }
+  codigoEnviado = false;
+  codigoIntroducido = '';
+  tokenTemporal = '';
+  datosPendientes: any = null;
 
   async register() {
     this.errorMsg = '';
-
     if (!this.validarTodo()) {
       this.errorMsg = 'Por favor, revisa los errores en el formulario';
       return;
@@ -68,35 +41,47 @@ export class Register {
 
     try {
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
-      if (emailRes.exists) {
-        this.errorMsg = 'El correo ya está registrado en nuestra plataforma';
-        return;
-      }
+      if (emailRes.exists) { this.errorMsg = 'El correo ya está registrado'; return; }
 
-      const nickFinal = (this.nick && this.nick.trim() !== '') ? this.nick.trim() : null;
+      const nickFinal = this.nick?.trim() || null;
       if (nickFinal) {
         const nickRes: any = await firstValueFrom(this.authService.getNicks(nickFinal));
-        if (nickRes.exists) {
-          this.errorMsg = 'El nombre de usuario (nick) no está disponible';
-          return;
-        }
+        if (nickRes.exists) { this.errorMsg = 'Nick no disponible'; return; }
       }
 
-      const respuesta: any = await firstValueFrom(
-        this.authService.register({
-          nombre: this.nombre,
-          nick: nickFinal,
-          fechaNacimiento: this.fechaNacimiento,
-          correo: this.correo,
-          password: this.password
-        })
-      );
+      const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
+        nombre: this.nombre,
+        nick: nickFinal,
+        fechaNacimiento: this.fechaNacimiento,
+        correo: this.correo,
+        password: this.password
+      }));
 
-      this.finalizarRegistro(respuesta);
+      this.tokenTemporal = respuesta.tokenTemporal;
+      this.datosPendientes = respuesta.datosPendientes;
+      this.codigoEnviado = true;
 
     } catch (error) {
-      console.error(error);
-      this.errorMsg = 'Error crítico en el servidor de autenticación';
+      this.errorMsg = 'Error al iniciar el registro';
+    }
+  }
+
+  async verificarCodigo() {
+    if (!this.codigoIntroducido) { this.errorMsg = 'Introduce el código'; return; }
+
+    try {
+      const respuesta: any = await firstValueFrom(this.authService.verificarCodigo({
+        codigoIntroducido: this.codigoIntroducido,
+        tokenTemporal: this.tokenTemporal,
+        datosUsuario: this.datosPendientes
+      }));
+
+      if (respuesta.success) {
+        this.userService.setUserId(respuesta.userId);
+        this.router.navigate(['/rss-selection']);
+      }
+    } catch (error) {
+      this.errorMsg = 'Código incorrecto o expirado';
     }
   }
 
@@ -110,11 +95,24 @@ export class Register {
     );
   }
 
-  private finalizarRegistro(respuesta: any) {
-    const id = respuesta?.userId || respuesta?.idUsuario;
-    if (id) {
-      this.userService.setUserId(id);
-      this.router.navigate(['/rss-selection']);
-    }
+  isValidEmail(email: string): boolean { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+  
+  isValidPassword(password: string): boolean { 
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password); 
+  }
+
+  isValidPasswordsMatch(password: string, confirmPassword: string): boolean {
+    return password === confirmPassword;
+  }
+
+  isValidDate(dateString: string): boolean {
+    if (!dateString) return false;
+    const today = new Date();
+    const birthDate = new Date(dateString);
+    if (birthDate > today) return false;
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) age--;
+    return age >= 16;
   }
 }

@@ -17,14 +17,13 @@
 }
 
 .register-box {
-  background-color: #111827;
+  background-color: var(--bg-card);
   padding: 40px;
-  border-radius: 0px !important;
   width: 100%;
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  border: 1px solid #FF5A00;
+  border: 1px solid var(--accent-color);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -43,7 +42,6 @@
 .logo-bg {
   fill: #090A0F;
   transition: fill 0.3s ease;
-  rx: 0px !important;
 }
 
 .logo-grid {
@@ -52,7 +50,7 @@
 }
 
 .logo-trapezoid {
-  fill: #F8F9FA;
+  fill: var(--text-primary);
   transition: fill 0.3s ease;
 }
 
@@ -87,16 +85,15 @@
 .input-group input {
   padding: 12px 14px;
   font-size: 14px;
-  border-radius: 0px !important;
-  border: 1px solid #374151;
-  background-color: #1f2937;
-  color: #f3f4f6;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
   transition: all 0.2s ease;
 }
 
 .input-group input:focus {
   outline: none;
-  border-color: #FF5A00;
+  border-color: var(--accent-color);
   box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.12);
 }
 
@@ -113,7 +110,6 @@
   border: 1px solid rgba(239, 68, 68, 0.2);
   color: #ef4444;
   padding: 12px;
-  border-radius: 0px !important;
   font-size: 13px;
   font-weight: 500;
   margin-bottom: 20px;
@@ -127,17 +123,16 @@
   padding: 12px;
   font-size: 14px;
   font-weight: 600;
-  background-color: #FF5A00;
+  background-color: var(--accent-color);
   color: #ffffff;
   border: none;
-  border-radius: 0px !important;
   cursor: pointer;
   transition: all 0.2s ease;
   margin-top: 10px;
 }
 
 #register-container button:hover {
-  background-color: #e04f00;
+  background-color: var(--accent-hover);
   box-shadow: 0 4px 12px rgba(255, 90, 0, 0.2);
 }
 
@@ -155,22 +150,21 @@
 }
 
 .login-link:hover {
-  color: #FF5A00;
+  color: var(--accent-color);
 }
 
-:host-context(.light-theme) .register-box,
-:host-context([data-theme="light"]) .register-box,
-:host-context(.light) .register-box {
-  background-color: #FFFFFF;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+.verify-code-input {
+  text-align: center;
+  font-size: 24px !important;
+  letter-spacing: 0.5em !important;
+  font-family: monospace;
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
-:host-context(.light-theme) .input-group input,
-:host-context([data-theme="light"]) .input-group input,
-:host-context(.light) .input-group input {
-  background-color: #F9FAFB;
-  border-color: #D1D5DB;
-  color: #111827;
+.register-box form {
+  display: flex;
+  flex-direction: column;
 }
 
 :host-context(.light-theme) .logo-bg,
@@ -183,10 +177,4 @@
 :host-context([data-theme="light"]) .logo-grid,
 :host-context(.light) .logo-grid {
   stroke: #C6D4DF;
-}
-
-:host-context(.light-theme) .logo-trapezoid,
-:host-context([data-theme="light"]) .logo-trapezoid,
-:host-context(.light) .logo-trapezoid {
-  fill: #12141D;
 }

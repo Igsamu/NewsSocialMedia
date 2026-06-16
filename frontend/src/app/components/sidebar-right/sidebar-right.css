@@ -5,16 +5,14 @@
   position: relative;
 }
 
-/* CORREGIDO: Borde sutil neutro en lugar de naranja permanente */
 .suggested-rss, .who-is-matter {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 0px !important;
   padding: 20px;
 }
 
 h3 {
-  color: #FF5A00;
+  color: var(--accent-color);
   font-size: 14px;
   font-weight: 800;
   margin: 0 0 15px 0;
@@ -45,21 +43,19 @@ li:last-child {
   transition: all 0.2s ease;
   padding: 10px;
   margin: 0 -10px;
-  border-radius: 0px !important;
 }
 
 .clickable-item:hover {
-  background-color: rgba(255, 90, 0, 0.04);
+  background-color: var(--hover-bg);
 }
 
 .clickable-item:hover .medio-tag {
-  color: #FF5A00;
+  color: var(--accent-color);
 }
 
 .mini-logo {
   width: 24px;
   height: 24px;
-  border-radius: 0px !important;
   object-fit: contain;
 }
 
@@ -72,7 +68,7 @@ span, .azar-link {
 }
 
 .azar-link:hover {
-  color: #FF5A00;
+  color: var(--accent-color);
 }
 
 .empty-state {
@@ -88,12 +84,10 @@ span, .azar-link {
   right: 40px;
   width: 48px;
   height: 48px;
-  border-radius: 0px !important;
-  background-color: #FF5A00;
+  background-color: var(--accent-color);
   color: #ffffff;
   border: none;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(255, 90, 0, 0.2);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -103,8 +97,7 @@ span, .azar-link {
 
 .scroll-top:hover {
   transform: translateY(-4px);
-  background-color: #e04f00;
-  box-shadow: 0 6px 20px rgba(255, 90, 0, 0.4);
+  background-color: var(--accent-hover);
 }
 
 .scroll-top:active {

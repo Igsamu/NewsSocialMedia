@@ -27,7 +27,6 @@ import { ThemeService } from '../../utils/theme.service';
       border: 1px solid var(--border-color);
       color: var(--text-primary);
       padding: 10px 18px;
-      border-radius: 0px !important;
       cursor: pointer;
       font-weight: 700;
       font-size: 12px;
@@ -43,14 +42,14 @@ import { ThemeService } from '../../utils/theme.service';
     }
 
     .toggle-btn:hover {
-      background-color: rgba(255, 90, 0, 0.04);
-      border-color: #FF5A00;
-      color: #FF5A00;
+      background-color: var(--hover-bg);
+      border-color: var(--accent-color);
+      color: var(--accent-color);
     }
 
     .toggle-btn:focus {
       outline: none;
-      border-color: #FF5A00;
+      border-color: var(--accent-color);
     }
 
     .btn-content {

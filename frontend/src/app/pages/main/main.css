@@ -8,7 +8,8 @@
   min-height: 100vh;
   background-color: var(--bg-color); 
   color: var(--text-primary);
-  transition: background-color 0.3s ease;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .sidebar-left-container,
@@ -20,9 +21,10 @@
 
 .feed-area {
   background-color: var(--bg-card); 
-  border-radius: 0px !important;
   padding: 25px;
   border: 1px solid var(--border-color); 
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (max-width: 1200px) {
