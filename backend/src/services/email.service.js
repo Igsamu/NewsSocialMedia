@@ -1,4 +1,4 @@
-const { Resend } = require("resend");
+const Resend = require("resend").Resend;
 const jwt = require("jsonwebtoken");
 
 console.log("LOG: Inicializando servicio de email...");
@@ -33,20 +33,22 @@ async function enviarCodigoVerificacion(correo) {
     
     console.log(">>> [EMAIL SERVICE] Respuesta completa de Resend:", JSON.stringify(result, null, 2));
     
+    // Manejar tanto formato de error como de éxito
     if (result.error) {
       console.error(">>> [EMAIL SERVICE] Error en resultado:", result.error);
       throw new Error(result.error.message || "Error al enviar email");
     }
     
+    // Resend retorna { id: "..." } en caso de éxito
     if (!result.id) {
-      console.error(">>> [EMAIL SERVICE] Sin ID en respuesta:", result);
-      throw new Error("No se recibió confirmación de envío de Resend");
+      console.error(">>> [EMAIL SERVICE] Sin ID en respuesta. Respuesta completa:", result);
+      throw new Error("No se recibió confirmación de envío de Resend. Verifica la API Key y el dominio de email.");
     }
     
     console.log(">>> [EMAIL SERVICE] ✓ Email enviado exitosamente. ID:", result.id);
     return tokenTemporal;
   } catch (error) {
-    console.error(">>> [EMAIL SERVICE] Error crítico:", error);
+    console.error(">>> [EMAIL SERVICE] Error crítico:", error.message || error);
     console.error(">>> [EMAIL SERVICE] Stack:", error.stack);
     throw error;
   }
