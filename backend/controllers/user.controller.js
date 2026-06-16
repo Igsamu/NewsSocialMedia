@@ -42,7 +42,7 @@ module.exports = {
         datosPendientes: { nombre, nick, password, correo, fechaNacimiento }
       });
     } catch (err) {
-      console.error("Error detallado en enviarCodigoVerificacion:", err);
+      console.error("Error:", err);
       
       return res.status(500).json({ 
         error: "Error al enviar el código de verificación por correo.",

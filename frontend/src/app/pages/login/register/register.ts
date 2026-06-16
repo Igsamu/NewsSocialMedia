@@ -42,7 +42,6 @@ export class Register {
     }
 
     try {
-      // 1. Validación de Correo
       console.log('Comprobando correo:', this.correo);
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
       console.log('Respuesta check-email:', emailRes);
@@ -52,7 +51,6 @@ export class Register {
         return; 
       }
 
-      // 2. Validación de Nick
       const nickFinal = this.nick?.trim() || null;
       if (nickFinal) {
         console.log('Comprobando nick:', nickFinal);
@@ -64,7 +62,6 @@ export class Register {
         }
       }
 
-      // 3. Petición para iniciar registro y enviar código
       console.log('Enviando datos de registro al servidor...');
       const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
         nombre: this.nombre,
@@ -76,13 +73,11 @@ export class Register {
       
       console.log('Respuesta iniciarRegistro:', respuesta);
 
-      // 4. Cambiar de ventana si el token ha llegado
       if (respuesta && respuesta.tokenTemporal) {
         this.tokenTemporal = respuesta.tokenTemporal;
         this.datosPendientes = respuesta.datosPendientes;
         this.codigoEnviado = true;
-        this.cdr.detectChanges(); // Fuerza la actualización visual al bloque @else
-        console.log('¡Ventana cambiada con éxito! Estado codigoEnviado:', this.codigoEnviado);
+        this.cdr.detectChanges();
       } else {
         this.errorMsg = "El servidor no devolvió el token de verificación.";
       }
