@@ -1,5 +1,9 @@
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const { enviarCodigoVerificacion } = require('../services/email.service');
+
+const JWT_SECRET = process.env.JWT_SECRET || "clave_por_defecto";
 
 module.exports = {
   updateUser: async (req, res) => {
@@ -28,32 +32,57 @@ module.exports = {
   },
 
   register: async (req, res) => {
-    const { nombre, nick, password, correo, fecha_nacimiento, fechaNacimiento } = req.body;
-    const finalFecha = fecha_nacimiento || fechaNacimiento;
-
-    if (!password) return res.status(400).json({ error: "La contraseña es obligatoria" });
+    const { nombre, nick, password, correo, fechaNacimiento } = req.body;
 
     try {
+      const tokenTemporal = await enviarCodigoVerificacion(correo);
+      
+      res.json({
+        tokenTemporal,
+        datosPendientes: { nombre, nick, password, correo, fechaNacimiento }
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Error al iniciar el registro y enviar el código" });
+    }
+  },
+
+  verifyCode: async (req, res) => {
+    const { codigoIntroducido, tokenTemporal, datosUsuario } = req.body;
+
+    if (!codigoIntroducido || !tokenTemporal || !datosUsuario) {
+      return res.status(400).json({ error: "Faltan parámetros requeridos" });
+    }
+
+    try {
+      const decodificado = jwt.verify(tokenTemporal, JWT_SECRET);
+
+      if (decodificado.codigo !== codigoIntroducido.trim()) {
+        return res.status(400).json({ error: "El código introducido es incorrecto" });
+      }
+
+      const { nombre, nick, password, correo, fechaNacimiento } = datosUsuario;
       const hashedPassword = await bcrypt.hash(password, 10);
       const nickNormalizado = nick?.trim() || null;
 
       const [result] = await pool.execute(
         "INSERT INTO usuarios (nombre, nick, password, correo, fecha_nacimiento) VALUES (?, ?, ?, ?, ?)",
-        [nombre, nickNormalizado, hashedPassword, correo, finalFecha],
+        [nombre, nickNormalizado, hashedPassword, correo, fechaNacimiento]
       );
 
       res.json({
-        message: "Usuario registrado exitosamente",
+        success: true,
         userId: result.insertId,
+        message: "Usuario verificado y registrado exitosamente"
       });
+
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Error al registrar el usuario", detalle: err.message });
+      if (err.name === 'TokenExpiredError') {
+        return res.status(400).json({ error: "El código de verificación ha expirado" });
+      }
+      res.status(500).json({ error: "Error interno al verificar el código" });
     }
-  },
-
-  verifyCode: async (req, res) => {
-    return res.status(400).json({ error: "Método deshabilitado transicionalmente" });
   },
 
   getUser: async (req, res) => {
@@ -63,7 +92,7 @@ module.exports = {
 
       const [rows] = await pool.execute(
         "SELECT id, nombre, nick, correo, fecha_nacimiento, rol FROM usuarios WHERE id = ?",
-        [userId],
+        [userId]
       );
       if (rows.length === 0) {
         return res.status(404).json({ error: "Usuario no encontrado" });
@@ -71,7 +100,7 @@ module.exports = {
       res.json({ user: rows[0] });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: "Error al recuperar los datos del usuario", detalle: err.message });
+      res.status(500).json({ error: "Error al recuperar los datos del usuario" });
     }
   },
 
@@ -80,7 +109,7 @@ module.exports = {
     try {
       const [rows] = await pool.execute(
         "SELECT nick FROM usuarios WHERE nick = ?",
-        [nick],
+        [nick]
       );
       res.json({ exists: rows.length > 0 });
     } catch (err) {
@@ -94,7 +123,7 @@ module.exports = {
     try {
       const [rows] = await pool.execute(
         "SELECT correo FROM usuarios WHERE correo = ?",
-        [correo],
+        [correo]
       );
       res.json({ exists: rows.length > 0 });
     } catch (err) {
@@ -108,7 +137,7 @@ module.exports = {
     try {
       const [rows] = await pool.execute(
         "SELECT * FROM usuarios WHERE correo = ?",
-        [correo],
+        [correo]
       );
       if (rows.length === 0) {
         return res.status(400).json({ error: "Correo o contraseña incorrectos" });
@@ -125,6 +154,7 @@ module.exports = {
         rol: user.rol
       });
     } catch (err) {
+      console.error(err);
       res.status(500).json({ error: "Error interno en login" });
     }
   },
