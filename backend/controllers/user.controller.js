@@ -37,16 +37,19 @@ module.exports = {
     try {
       const tokenTemporal = await enviarCodigoVerificacion(correo);
       
-      res.json({
+      return res.json({
         tokenTemporal,
         datosPendientes: { nombre, nick, password, correo, fechaNacimiento }
       });
     } catch (err) {
-      console.error(err);
-      res.status(500).json({ error: "Error al iniciar el registro y enviar el código" });
+      console.error("Error detallado en enviarCodigoVerificacion:", err);
+      
+      return res.status(500).json({ 
+        error: "Error al enviar el código de verificación por correo.",
+        detalles: err.message || err 
+      });
     }
   },
-
   verifyCode: async (req, res) => {
     const { codigoIntroducido, tokenTemporal, datosUsuario } = req.body;
 
