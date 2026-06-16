@@ -15,7 +15,6 @@
   width: 100%;
 }
 
-/* MODIFICADO: Alineación horizontal perfecta y espaciado para destacar la marca */
 .logo-wrapper {
   padding-right: 20px;
   margin-bottom: 40px;  
@@ -27,7 +26,6 @@
   box-sizing: border-box;
 }
 
-/* NUEVO: Tipografía radical, limpia y de alto impacto para el nombre */
 .brand-name {
   font-size: 26px;
   font-weight: 900;
@@ -39,7 +37,6 @@
   line-height: 1;
 }
 
-/* Ajustado ligeramente el tamaño del logo para emparejarlo con el texto */
 .brand-logo {
   width: 44px;
   height: 44px;
@@ -48,12 +45,12 @@
 
 .logo-grid {
   stroke: #1E202B;
-  transition: stroke 0.3s ease;
+  transition: stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .logo-trapezoid {
   fill: #F8F9FA;
-  transition: fill 0.3s ease;
+  transition: fill 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-menu {
@@ -67,7 +64,6 @@
 .nav-item {
   display: flex;
   padding: 12px 20px;
-  border-radius: 0px !important;
   font-size: 18px;
   font-weight: 600;
   color: var(--text-primary);
@@ -81,15 +77,15 @@
 }
 
 .nav-item:hover {
-  background-color: rgba(255, 90, 0, 0.05);
-  color: #FF5A00;
-  border-right-color: rgba(255, 90, 0, 0.3);
+  background-color: var(--hover-bg);
+  color: var(--accent-color);
+  border-right-color: var(--accent-color);
 }
 
 .nav-item.active {
-  color: #FF5A00;
-  border-right-color: #FF5A00;
-  background-color: rgba(255, 90, 0, 0.08);
+  color: var(--accent-color);
+  border-right-color: var(--accent-color);
+  background-color: var(--hover-bg);
 }
 
 .logout-item:hover {

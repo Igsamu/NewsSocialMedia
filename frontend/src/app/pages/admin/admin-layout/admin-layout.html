@@ -1,10 +1,12 @@
 <div class="admin-wrapper">
   <nav class="sidebar">
-    <ul>
+    <ul class="nav-links">
       <li><a routerLink="dashboard">Dashboard</a></li>
       <li><a routerLink="users">Usuarios</a></li>
       <li><a routerLink="rss">RSS</a></li>
     </ul>
+    
+    <button class="btn-logout" (click)="logout()">Salir al Login</button>
   </nav>
   
   <main class="content">

@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, Router } from '@angular/router';
 
 @Component({
   selector: 'app-admin-layout',
@@ -8,4 +8,11 @@ import { RouterOutlet, RouterLink } from '@angular/router';
   templateUrl: './admin-layout.html',
   styleUrls: ['./admin-layout.css']
 })
-export class AdminLayout { }
+export class AdminLayout {
+  private readonly router = inject(Router);
+
+  logout() {
+    localStorage.removeItem('usuario_id');
+    this.router.navigate(['/login']);
+  }
+}

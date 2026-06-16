@@ -1,51 +1,83 @@
 :root {
-  /* --- TRENX DARK THEME (Predeterminado) --- */
-  --bg-color: #0d0e12;
-  --bg-input: #151820;
-  --bg-card: #151820;
-  --text-primary: #ffffff;
-  --text-secondary: #8e99a8;
-  --border-color: #262a34;
-  --accent-color: #FF5A00;
-  --btn-edit-bg: #1c1f2a;
-  --btn-edit-border: #383f52;
-  --hover-bg: rgba(255, 90, 0, 0.06);
+  /* --- TRENX DARK THEME (Predeterminado - Naranja y Negro) --- */
+  --bg-color: #0d0e12;               /* Fondo general de la app */
+  --bg-card: #111827;                /* Fondo de contenedores y tarjetas (Login Box Dark) */
+  --bg-input: #1f2937;               /* Fondo de campos de texto (Input Dark) */
+  --text-primary: #ffffff;           /* Texto principal blanco */
+  --text-secondary: #9ca3af;         /* Texto secundario grisáceo */
+  --border-color: #374151;           /* Borde por defecto (Input Border Dark) */
+  
+  /* Acentos y Estados */
+  --accent-color: #FF5A00;           /* Naranja Trenx */
+  --accent-hover: #e04f00;           /* Naranja oscuro para hovers */
+  --hover-bg: rgba(255, 90, 0, 0.06); /* Fondo sutil al pasar el ratón */
+  
+  /* Botones secundarios / Edición */
+  --btn-edit-bg: #1f2937;
+  --btn-edit-border: #374151;
+  
+  /* Utilidades */
   --bg-main-alpha: rgba(13, 14, 18, 0.85);
   --calendar-filter: invert(1) brightness(1.5);
 }
 
 body.light-theme {
-  /* --- TRENX LIGHT THEME --- */
-  --bg-color: #ffffff;
-  --bg-input: #f4f6f9;
-  --bg-card: #ffffff;
-  --text-primary: #0a0c10;
-  --text-secondary: #5c697a;
-  --border-color: #e1e5ec;   
-  --btn-edit-bg: #f4f6f9;
-  --btn-edit-border: #cbd4e1;
+  /* --- TRENX LIGHT THEME (Naranja y Blanco) --- */
+  --bg-color: #f3f4f6;               /* Fondo claro texturizado */
+  --bg-card: #ffffff;                /* Fondo de contenedores y tarjetas (Login Box Light) */
+  --bg-input: #f9fafb;               /* Fondo de campos de texto (Input Light) */
+  --text-primary: #111827;           /* Texto principal oscuro */
+  --text-secondary: #6b7280;         /* Texto secundario gris medio */
+  --border-color: #d1d5db;           /* Borde por defecto (Input Border Light) */
+  
+  /* Acentos y Estados */
+  --accent-color: #FF5A00;           /* Mantiene el Naranja Trenx */
+  --accent-hover: #e04f00;           /* Mantiene el Naranja oscuro */
   --hover-bg: rgba(255, 90, 0, 0.04);
+  
+  /* Botones secundarios / Edición */
+  --btn-edit-bg: #f3f4f6;
+  --btn-edit-border: #cbd5e1;
+  
+  /* Utilidades */
   --bg-main-alpha: rgba(255, 255, 255, 0.85);
   --calendar-filter: invert(0) brightness(1);
+}
+
+/* --- ESTILOS BASE Y RESETS GLOBALES --- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 body {
   background-color: var(--bg-color);
   color: var(--text-primary);
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
               color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Forzar eliminación de bordes redondeados globales en elementos nativos de control si fuera necesario */
-input, button, select, textarea {
+/* ESTILO CUADRADO ESTRICTO (0px)
+  Fuerza de manera global que ningún elemento de control, contenedor común,
+  tarjeta o modal herede esquinas redondeadas del navegador o de librerías externas.
+*/
+input, 
+button, 
+select, 
+textarea, 
+.card, 
+.box, 
+.modal, 
+.sidebar, 
+.dropdown-menu {
   border-radius: 0px !important;
 }
 
-/* Selector dinámico y limpio para el indicador del calendario nativo */
+/* Selector dinámico para el indicador del calendario nativo (<input type="date">) */
 ::-webkit-calendar-picker-indicator {
   filter: var(--calendar-filter);
   transition: filter 0.25s ease;

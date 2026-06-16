@@ -33,4 +33,13 @@ export class AuthService {
       params: { correo: email }
     });
   }
+
+  // 5. Coincide con router.post('/verify-code')
+  iniciarRegistro(datos: any) {
+    return this.http.post(`${this.apiUrl}/register`, datos);
+  }
+
+  verificarCodigo(datos: { codigoIntroducido: string, tokenTemporal: string, datosUsuario: any }) {
+    return this.http.post(`${this.apiUrl}/verify-code`, datos);
+  }
 }
