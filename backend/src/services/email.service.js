@@ -10,8 +10,9 @@ async function enviarCodigoVerificacion(correo) {
   const tokenTemporal = jwt.sign({ correo, codigo }, JWT_SECRET, {
     expiresIn: "1h",
   });
+  console.log("Token generado, llamando a Resend...");
   try {
-    await resend.emails.send({
+    const result = await resend.emails.send({
       from: "<onboarding@resend.dev>",
       to: correo,
       subject: "Tu código de verificación de cuenta",
@@ -26,9 +27,11 @@ async function enviarCodigoVerificacion(correo) {
       </div>
     `,
     });
-    console.log("Resend enviado con éxito. ID:", result.id);
+    console.log("ÉXITO: Resend aceptó el envío. ID:", result.id);
+    return tokenTemporal;
   } catch (error) {
-    console.error("Error al enviar con Resend:", error);
+    console.error("ERROR CRÍTICO EN RESEND:", error);
+    throw error; // Esto debería reflejarse en los logs de Render
   }
 
   return tokenTemporal;
