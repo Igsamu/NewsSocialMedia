@@ -18,9 +18,8 @@ export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
-  private readonly cdr = inject(ChangeDetectorRef); // Inyección para forzar actualización de vista
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  // Estados del formulario
   nombre = '';
   nick = '';
   fechaNacimiento = '';
@@ -29,7 +28,6 @@ export class Register {
   confirmPassword = '';
   errorMsg = '';
 
-  // Estados de verificación
   codigoEnviado = false;
   codigoIntroducido = '';
   tokenTemporal = '';
@@ -43,7 +41,6 @@ export class Register {
     }
 
     try {
-      // 1. Validaciones previas
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
       if (emailRes.exists) { this.errorMsg = 'El correo ya está registrado'; return; }
 
@@ -53,7 +50,6 @@ export class Register {
         if (nickRes.exists) { this.errorMsg = 'Nick no disponible'; return; }
       }
 
-      // 2. Iniciar registro
       const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
         nombre: this.nombre,
         nick: nickFinal,
@@ -62,19 +58,18 @@ export class Register {
         password: this.password
       }));
 
-      // 3. Actualizar estado y forzar refresco de UI
       if (respuesta && respuesta.tokenTemporal) {
         this.tokenTemporal = respuesta.tokenTemporal;
         this.datosPendientes = respuesta.datosPendientes;
         this.codigoEnviado = true;
-        this.cdr.detectChanges(); // <--- IMPORTANTE: Fuerza el cambio al bloque @else en HTML
+        this.cdr.detectChanges();
       } else {
         this.errorMsg = "Error en la respuesta del servidor";
       }
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error completo:", error);
-      this.errorMsg = 'Error al iniciar el registro. Revisa la consola.';
+      this.errorMsg = error?.error?.error || 'Error al iniciar el registro. Revisa la consola.';
     }
   }
 
@@ -88,16 +83,18 @@ export class Register {
         datosUsuario: this.datosPendientes
       }));
 
-      if (respuesta.success) {
+      if (respuesta && respuesta.success) {
         this.userService.setUserId(respuesta.userId);
         this.router.navigate(['/rss-selection']);
+      } else {
+        this.errorMsg = 'No se pudo verificar el código';
       }
-    } catch (error) {
-      this.errorMsg = 'Código incorrecto o expirado';
+    } catch (error: any) {
+      console.error(error);
+      this.errorMsg = error?.error?.error || 'Código incorrecto o expirado';
     }
   }
 
-  // Helpers de validación
   private validarTodo(): boolean {
     return (
       this.nombre !== '' &&

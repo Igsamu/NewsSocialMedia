@@ -5,19 +5,22 @@ const userController = require('../controllers/user.controller');
 const contentController = require('../controllers/content.controller');
 const { validate } = require('../middlewares/validation.middleware');
 
-// User-related
 router.put('/update-user', userController.updateUser);
+
 router.post('/register', [
   body('nombre').notEmpty(),
   body('correo').isEmail(),
   body('password').isLength({ min: 6 }),
   validate
 ], userController.register);
+
 router.post('/verify-code', [
   body('codigoIntroducido').notEmpty(),
   body('tokenTemporal').notEmpty(),
+  body('datosUsuario').notEmpty(),
   validate
 ], userController.verifyCode);
+
 router.get('/user', userController.getUser);
 router.get('/nicks', userController.checkNick);
 router.get('/check-email', userController.checkEmail);
@@ -25,7 +28,6 @@ router.post('/login', [ body('correo').isEmail(), body('password').notEmpty(), v
 router.get('/users', userController.getUsers);
 router.delete('/user/:userId', userController.deleteUser);
 
-// Content / RSS / Admin
 router.post('/add-rss', contentController.addRss);
 router.get('/rss', contentController.getRss);
 router.get('/user-rss', contentController.getUserRss);
