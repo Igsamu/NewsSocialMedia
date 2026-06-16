@@ -1,5 +1,3 @@
-const { enviarCodigoVerificacion } = require('../src/services/email.service');
-
 const pool = require('../src/config/db');
 const bcrypt = require('bcrypt');
 
@@ -42,13 +40,16 @@ module.exports = {
 
       res.json({
         message: "Usuario registrado exitosamente",
-        tokenTemporal,
         userId: result.insertId,
       });
     } catch (err) {
       console.error(err);
       res.status(502).json({ error: "Error al registrar el usuario", detalle: err.message });
     }
+  },
+
+  verifyCode: async (req, res) => {
+    return res.status(400).json({ error: "Método deshabilitado" });
   },
 
   getUser: async (req, res) => {
