@@ -27,6 +27,8 @@ router.get('/check-email', userController.checkEmail);
 router.post('/login', [ body('correo').isEmail(), body('password').notEmpty(), validate ], userController.login);
 router.get('/users', userController.getUsers);
 router.delete('/user/:userId', userController.deleteUser);
+router.post('/forgot-password', userController.forgotPassword);
+router.post('/reset-password', userController.resetPassword);
 
 router.post('/add-rss', contentController.addRss);
 router.get('/rss', contentController.getRss);
