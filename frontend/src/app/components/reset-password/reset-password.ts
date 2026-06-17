@@ -40,8 +40,9 @@ import { AuthService } from '../../utils/services/auth.service';
                     <label for="password">Contraseña</label>
                     <div class="password-wrapper">
                       <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" placeholder="••••••••" required [disabled]="procesando">
-                      <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
-                        </button>
+                      <button type="button" class="toggle-password" (click)="showPassword = !showPassword" [disabled]="procesando">
+                         {{ showPassword ? 'Ocultar' : 'Ver' }}
+                      </button>
                     </div>
                     @if (password.length > 0 && !isPasswordValid) {
                       <span class="field-error">Requiere 8 caracteres, mayúscula, minúscula, número y símbolo</span>
@@ -52,6 +53,9 @@ import { AuthService } from '../../utils/services/auth.service';
                     <label for="confirmPassword">Repita Contraseña</label>
                     <div class="password-wrapper">
                       <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="••••••••" required [disabled]="procesando">
+                      <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword" [disabled]="procesando">
+                         {{ showConfirmPassword ? 'Ocultar' : 'Ver' }}
+                      </button>
                     </div>
                     @if (confirmPassword.length > 0 && !doPasswordsMatch) {
                       <span class="field-error">Las contraseñas no coinciden</span>
@@ -77,7 +81,7 @@ export class ResetPassword implements OnInit {
   token = '';
   errorMsg = '';
   successMsg = '';
-  procesando = false; // Bloquea los inputs al instante
+  procesando = false; 
   
   showPassword = false;
   showConfirmPassword = false;
@@ -95,20 +99,20 @@ export class ResetPassword implements OnInit {
   get doPasswordsMatch() { return this.password === this.confirmPassword; }
 
   actualizarPassword() {
-    this.procesando = true; // Bloquea todo al instante
+    this.procesando = true;
     this.errorMsg = '';
     
     this.authService.resetPassword(this.token, this.password).subscribe({
       next: () => {
-        this.successMsg = 'Contraseña actualizada. Redirigiendo...';
+        this.successMsg = 'Contraseña actualizada. Redirigiendo al login...';
         setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
-        this.procesando = false; // Desbloquea si hay error para que pueda corregir
+        this.procesando = false;
         if (err.status === 400 || err.error?.error?.toLowerCase().includes('token')) {
           this.isTokenExpired = true;
         } else {
-          this.errorMsg = err.error?.error || 'Ocurrió un error.';
+          this.errorMsg = err.error?.error || 'Ocurrió un error al guardar.';
         }
       }
     });
