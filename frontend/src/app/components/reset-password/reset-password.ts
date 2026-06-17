@@ -24,8 +24,15 @@ import { AuthService } from '../../utils/services/auth.service';
               <div class="success-banner" style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); color: #22c55e; padding: 12px; margin-bottom: 20px; font-size: 13px;">
                   {{ successMsg }}
               </div>
-            } @else if (!token) {
-              <p style="color: var(--text-secondary); text-align: center; font-size: 13px;">Solicita un nuevo enlace de recuperación.</p>
+            } @else if (!token || isTokenExpired) {
+              <div style="text-align: center; padding: 10px 0;">
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                  El enlace de recuperación ha caducado o ya ha sido utilizado. Por seguridad, debes solicitar uno nuevo.
+                </p>
+                <a routerLink="/forgot-password" class="btn-submit" style="display: block; text-decoration: none; text-align: center;">
+                  Solicitar nuevo enlace
+                </a>
+              </div>
             } @else {
               <form (ngSubmit)="actualizarPassword()">
                   
@@ -93,8 +100,8 @@ export class ResetPassword implements OnInit {
   
   showPassword = false;
   showConfirmPassword = false;
+  isTokenExpired = false; // Controla si el backend nos rechaza el token
 
-  // NUEVO REGEX: Mínimo 8 caracteres, 1 minúscula, 1 mayúscula, 1 número y 1 símbolo/especial
   private passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
   constructor(
@@ -110,7 +117,6 @@ export class ResetPassword implements OnInit {
     }
   }
 
-  // Getters reactivos para evaluar en tiempo real en la vista
   get isPasswordValid(): boolean {
     return this.passwordRegex.test(this.password);
   }
@@ -137,7 +143,12 @@ export class ResetPassword implements OnInit {
         }, 3000);
       },
       error: (err) => {
-        this.errorMsg = err.error?.error || 'El enlace ha caducado o es inválido.';
+        if (err.status === 400 || err.error?.error?.toLowerCase().includes('token')) {
+          this.isTokenExpired = true;
+          this.errorMsg = 'El token ha expirado.';
+        } else {
+          this.errorMsg = err.error?.error || 'Ocurrió un error al procesar la solicitud.';
+        }
       }
     });
   }
