@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, OnDestroy, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
@@ -19,6 +19,7 @@ export class Register implements OnDestroy {
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly zone = inject(NgZone);
 
   nombre = '';
   nick = '';
@@ -75,9 +76,13 @@ export class Register implements OnDestroy {
       if (respuesta && respuesta.tokenTemporal) {
         this.tokenTemporal = respuesta.tokenTemporal;
         this.datosPendientes = respuesta.datosPendientes;
-        this.codigoEnviado = true;
-        this.iniciarCuentaAtras();
-        this.cdr.detectChanges();
+        
+        setTimeout(() => {
+          this.codigoEnviado = true;
+          this.iniciarCuentaAtras();
+          this.cdr.markForCheck();
+          this.cdr.detectChanges();
+        }, 0);
       } else {
         this.errorMsg = "El servidor no devolvió el token de verificación.";
       }
@@ -118,6 +123,7 @@ export class Register implements OnDestroy {
     this.intervaloId = setInterval(() => {
       if (this.contadorReenvio > 0) {
         this.contadorReenvio--;
+        this.cdr.markForCheck();
         this.cdr.detectChanges();
       } else {
         this.limpiarIntervalo();
