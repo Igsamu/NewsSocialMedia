@@ -1,10 +1,6 @@
 const Resend = require("resend").Resend;
 const jwt = require("jsonwebtoken");
 
-console.log("LOG: Inicializando servicio de email...");
-console.log("API Key configurada:", !!process.env.RESEND_API_KEY);
-console.log("Email FROM:", process.env.EMAIL_FROM);
-
 const resend = new Resend(process.env.RESEND_API_KEY);
 const JWT_SECRET = process.env.JWT_SECRET || "clave_por_defecto";
 
