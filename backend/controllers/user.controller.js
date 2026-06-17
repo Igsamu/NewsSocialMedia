@@ -1,7 +1,7 @@
 const pool = require("../src/config/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const { enviarCodigoVerificacion } = require("../src/services/email.service");
+const { enviarCodigoVerificacion, enviarEmailRecuperacion } = require("../src/services/email.service");
 
 const JWT_SECRET = process.env.JWT_SECRET || "clave_por_defecto";
 
