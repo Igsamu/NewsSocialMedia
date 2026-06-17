@@ -27,6 +27,14 @@
               border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.mobile-header {
+  display: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 1200px) {
   .app-container {
     grid-template-columns: 250px 1fr;
@@ -38,15 +46,123 @@
 
 @media (max-width: 768px) {
   .app-container {
-    grid-template-columns: 1fr;
-    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    padding: 70px 10px 10px 10px;
     gap: 0;
   }
-  .sidebar-left-container {
-    display: none;
+
+  .mobile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 55px;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 20px;
+    z-index: 999;
   }
+
+  .mobile-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-brand {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    display: block;
+  }
+
+  .logo-grid {
+    stroke: #1E202B;
+    transition: stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .logo-trapezoid {
+    fill: #F8F9FA;
+    transition: fill 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Soporte de temas para el logo móvil */
+  :host-context(.light-theme) .logo-grid,
+  :host-context([data-theme="light"]) .logo-grid,
+  :host-context(.light) .logo-grid {
+    stroke: #C6D4DF;
+  }
+
+  :host-context(.light-theme) .logo-trapezoid,
+  :host-context([data-theme="light"]) .logo-trapezoid,
+  :host-context(.light) .logo-trapezoid {
+    fill: #12141D;
+  }
+
+  .btn-menu {
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-menu svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+  }
+
+  .sidebar-left-container {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 280px;
+    height: 100vh;
+    background-color: var(--bg-color);
+    border-left: 1px solid var(--border-color);
+    z-index: 1001;
+    padding: 20px 0;
+    box-sizing: border-box;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar-left-container.menu-open {
+    transform: translateX(0);
+  }
+
   .feed-area {
     border: none;
     padding: 15px;
+    width: 100%;
+    box-sizing: border-box;
   }
 }
