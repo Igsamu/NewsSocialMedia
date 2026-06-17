@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
@@ -14,7 +14,7 @@ import { ThemeToggleComponent } from '../../../components/theme-toggle/theme-tog
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
-export class Register {
+export class Register implements OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly userService = inject(UserService);
@@ -33,6 +33,13 @@ export class Register {
   tokenTemporal = '';
   datosPendientes: any = null;
 
+  contadorReenvio = 60;
+  private intervaloId: any = null;
+
+  ngOnDestroy() {
+    this.limpiarIntervalo();
+  }
+
   async register() {
     this.errorMsg = '';
     
@@ -42,10 +49,7 @@ export class Register {
     }
 
     try {
-      console.log('Comprobando correo:', this.correo);
       const emailRes: any = await firstValueFrom(this.authService.getEmail(this.correo));
-      console.log('Respuesta check-email:', emailRes);
-      
       if (emailRes && emailRes.exists === true) { 
         this.errorMsg = 'El correo ya está registrado'; 
         return; 
@@ -53,16 +57,13 @@ export class Register {
 
       const nickFinal = this.nick?.trim() || null;
       if (nickFinal) {
-        console.log('Comprobando nick:', nickFinal);
         const nickRes: any = await firstValueFrom(this.authService.getNicks(nickFinal));
-        console.log('Respuesta check-nicks:', nickRes);
         if (nickRes && nickRes.exists === true) { 
           this.errorMsg = 'Nick no disponible'; 
           return; 
         }
       }
 
-      console.log('Enviando datos de registro al servidor...');
       const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
         nombre: this.nombre,
         nick: nickFinal,
@@ -71,20 +72,63 @@ export class Register {
         password: this.password
       }));
       
-      console.log('Respuesta iniciarRegistro:', respuesta);
-
       if (respuesta && respuesta.tokenTemporal) {
         this.tokenTemporal = respuesta.tokenTemporal;
         this.datosPendientes = respuesta.datosPendientes;
         this.codigoEnviado = true;
+        this.iniciarCuentaAtras();
         this.cdr.detectChanges();
       } else {
         this.errorMsg = "El servidor no devolvió el token de verificación.";
       }
 
     } catch (error: any) {
-      console.error("Error detectado en el flujo de registro:", error);
       this.errorMsg = error?.error?.error || 'Error al conectar con el servidor de Render.';
+    }
+  }
+
+  async reenviarCodigo() {
+    if (this.contadorReenvio > 0) return;
+    this.errorMsg = '';
+
+    try {
+      const respuesta: any = await firstValueFrom(this.authService.iniciarRegistro({
+        nombre: this.nombre,
+        nick: this.nick?.trim() || null,
+        fechaNacimiento: this.fechaNacimiento,
+        correo: this.correo,
+        password: this.password
+      }));
+
+      if (respuesta && respuesta.tokenTemporal) {
+        this.tokenTemporal = respuesta.tokenTemporal;
+        this.iniciarCuentaAtras();
+        this.cdr.detectChanges();
+      } else {
+        this.errorMsg = "No se pudo generar un nuevo código.";
+      }
+    } catch (error: any) {
+      this.errorMsg = error?.error?.error || 'Error al reenviar el código.';
+    }
+  }
+
+  private iniciarCuentaAtras() {
+    this.limpiarIntervalo();
+    this.contadorReenvio = 60;
+    this.intervaloId = setInterval(() => {
+      if (this.contadorReenvio > 0) {
+        this.contadorReenvio--;
+        this.cdr.detectChanges();
+      } else {
+        this.limpiarIntervalo();
+      }
+    }, 1000);
+  }
+
+  private limpiarIntervalo() {
+    if (this.intervaloId) {
+      clearInterval(this.intervaloId);
+      this.intervaloId = null;
     }
   }
 
@@ -105,7 +149,6 @@ export class Register {
         this.errorMsg = 'No se pudo verificar el código';
       }
     } catch (error: any) {
-      console.error(error);
       this.errorMsg = error?.error?.error || 'Código incorrecto o expirado';
     }
   }

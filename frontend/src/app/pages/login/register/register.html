@@ -84,6 +84,18 @@
       </div>
       <button type="submit">Verificar y Finalizar</button>
     </form>
+
+    <div class="resend-container" style="text-align: center; margin-top: 15px;">
+      @if (contadorReenvio > 0) {
+        <span class="resend-disabled" style="color: #888; font-size: 14px;">
+          Mándame el código otra vez (0:${{ contadorReenvio < 10 ? '0' : '' }}${{ contadorReenvio }})
+        </span>
+      } @else {
+        <a (click)="reenviarCodigo()" class="resend-active" style="color: #FF5A00; cursor: pointer; font-size: 14px; text-decoration: underline;">
+          Mándame el código otra vez
+        </a>
+      }
+    </div>
     }
   </div>
 </div>
