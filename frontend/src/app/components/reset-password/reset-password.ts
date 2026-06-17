@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router'; // Inyectamos Router para redirigir
 import { AuthService } from '../../utils/services/auth.service';
 
 @Component({
@@ -30,9 +30,25 @@ import { AuthService } from '../../utils/services/auth.service';
               <form (ngSubmit)="actualizarPassword()">
                   <div class="input-group">
                     <label for="password">Nueva contraseña</label>
-                    <input type="password" id="password" name="password" [(ngModel)]="password" placeholder="••••••••" required minlength="6">
+                    <div class="password-wrapper">
+                      <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" placeholder="••••••••" required>
+                      <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+                        {{ showPassword ? '🙈' : '👁️' }}
+                      </button>
+                    </div>
                   </div>
-                  <button type="submit">Guardar contraseña</button>
+
+                  <div class="input-group">
+                    <label for="confirmPassword">Confirmar nueva contraseña</label>
+                    <div class="password-wrapper">
+                      <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="••••••••" required>
+                      <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword">
+                        {{ showConfirmPassword ? '🙈' : '👁️' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-submit">Guardar contraseña</button>
               </form>
             }
 
@@ -43,12 +59,19 @@ import { AuthService } from '../../utils/services/auth.service';
 })
 export class ResetPassword implements OnInit {
   password = '';
+  confirmPassword = '';
   token = '';
   errorMsg = '';
   successMsg = '';
+  
+  showPassword = false;
+  showConfirmPassword = false;
+
+  private passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private authService: AuthService
   ) {}
 
@@ -60,15 +83,26 @@ export class ResetPassword implements OnInit {
   }
 
   actualizarPassword() {
-    if (!this.token || this.password.length < 6) {
-      this.errorMsg = 'La contraseña debe tener al menos 6 caracteres.';
+    this.errorMsg = '';
+
+    if (!this.passwordRegex.test(this.password)) {
+      this.errorMsg = 'La contraseña debe tener al menos 8 caracteres, incluyendo una letra minúscula, una letra mayúscula, un número y un carácter especial.';
+      return;
+    }
+
+    if (this.password !== this.confirmPassword) {
+      this.errorMsg = 'Las contraseñas no coinciden.';
       return;
     }
     
     this.authService.resetPassword(this.token, this.password).subscribe({
       next: () => {
-        this.successMsg = 'Contraseña actualizada correctamente. Ya puedes iniciar sesión.';
+        this.successMsg = 'Contraseña actualizada correctamente. Redirigiéndote al login...';
         this.errorMsg = '';
+        
+        setTimeout(() => {
+          this.router.navigate(['/login']);
+        }, 3000);
       },
       error: (err) => {
         this.errorMsg = err.error?.error || 'El enlace ha caducado o es inválido.';
