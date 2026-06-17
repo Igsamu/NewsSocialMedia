@@ -202,4 +202,37 @@ module.exports = {
       res.status(500).json({ error: "Error al eliminar el usuario" });
     }
   },
+
+  forgotPassword: async (req, res) => {
+    const { correo } = req.body;
+    try {
+      const [rows] = await pool.execute("SELECT id FROM usuarios WHERE correo = ?", [correo]);
+      
+      if (rows.length > 0) {
+        const resetToken = jwt.sign({ userId: rows[0].id }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        await enviarEmailRecuperacion(correo, resetToken);
+      }
+      
+      res.json({ message: "Si existe, el correo ha sido enviado" });
+    } catch (err) {
+      res.json({ message: "Si existe, el correo ha sido enviado" });
+    }
+  },
+
+  resetPassword: async (req, res) => {
+    const { token, password } = req.body;
+    try {
+      const decodificado = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decodificado.userId;
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      await pool.execute("UPDATE usuarios SET password = ? WHERE id = ?", [hashedPassword, userId]);
+
+      res.json({ message: "Contraseña actualizada correctamente" });
+    } catch (err) {
+      console.error("Error en resetPassword:", err);
+      res.status(400).json({ error: "El enlace es inválido o ha expirado" });
+    }
+  }
 };

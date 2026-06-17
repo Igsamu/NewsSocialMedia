@@ -14,10 +14,16 @@ import { UserManagement } from "./pages/admin/user-management/user-management";
 import { RssManagement } from "./pages/admin/rss-management/rss-management";
 import { adminAuthGuard } from "./utils/guards/admin-auth-guard";
 
+// Importa los nuevos componentes (ajusta las rutas si las carpetas se llaman distinto)
+import { ForgotPassword } from "./components/forgot-password/forgot-password";
+import { ResetPassword } from "./components/reset-password/reset-password";
+
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'forgot-password', component: ForgotPassword },
+  { path: 'reset-password', component: ResetPassword },
   { path: 'rss-selection', component: RssSelection },
   {
     path: 'main',

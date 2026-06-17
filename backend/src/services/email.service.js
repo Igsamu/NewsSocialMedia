@@ -43,4 +43,20 @@ async function enviarCodigoVerificacion(correo) {
   }
 }
 
-module.exports = { enviarCodigoVerificacion };
+async function enviarEmailRecuperacion(correo, token) {
+  const resetLink = `https://tu-dominio.com/reset-password?token=${token}`;
+  
+  await resend.emails.send({
+    from: 'onboarding@resend.dev',
+    to: correo,
+    subject: "Restablecer tu contraseña",
+    html: `
+      <h2>Recuperación de contraseña</h2>
+      <p>Has solicitado cambiar tu contraseña. Haz clic en el enlace de abajo:</p>
+      <a href="${resetLink}" style="padding: 10px; background: #FF5A00; color: white;">Restablecer contraseña</a>
+      <p>Este enlace caducará en 15 minutos.</p>
+    `
+  });
+}
+
+module.exports = { enviarCodigoVerificacion, enviarEmailRecuperacion };

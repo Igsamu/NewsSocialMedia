@@ -39,7 +39,18 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/register`, datos);
   }
 
+  // 6. Coincide con router.post('/request-password-reset')
   verificarCodigo(datos: { codigoIntroducido: string, tokenTemporal: string, datosUsuario: any }) {
     return this.http.post(`${this.apiUrl}/verify-code`, datos);
+  }
+
+  // 7. Coincide con router.post('/forgot-password')
+  requestPasswordReset(correo: string) {
+    return this.http.post(`${this.apiUrl}/forgot-password`, { correo });
+  }
+  
+  // 8. Coincide con router.post('/reset-password')
+  resetPassword(token: string, password: string) {
+    return this.http.post(`${this.apiUrl}/reset-password`, { token, password });
   }
 }
