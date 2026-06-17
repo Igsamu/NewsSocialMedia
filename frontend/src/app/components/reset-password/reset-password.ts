@@ -30,7 +30,7 @@ import { AuthService } from '../../utils/services/auth.service';
               <form (ngSubmit)="actualizarPassword()">
                   
                   <div class="input-group">
-                    <label for="password">Nueva contraseña</label>
+                    <label for="password">Contraseña</label>
                     <div class="password-wrapper">
                       <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" [(ngModel)]="password" placeholder="••••••••" required>
                       <button type="button" class="toggle-password" (click)="showPassword = !showPassword" aria-label="Mostrar contraseña">
@@ -46,10 +46,13 @@ import { AuthService } from '../../utils/services/auth.service';
                         }
                       </button>
                     </div>
+                    @if (password.length > 0 && !isPasswordValid) {
+                      <span class="field-error">Requiere 8 caracteres, mayúscula, minúscula, número y símbolo</span>
+                    }
                   </div>
 
                   <div class="input-group">
-                    <label for="confirmPassword">Confirmar nueva contraseña</label>
+                    <label for="confirmPassword">Repita Contraseña</label>
                     <div class="password-wrapper">
                       <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="••••••••" required>
                       <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword" aria-label="Mostrar contraseña">
@@ -65,9 +68,14 @@ import { AuthService } from '../../utils/services/auth.service';
                         }
                       </button>
                     </div>
+                    @if (confirmPassword.length > 0 && !doPasswordsMatch) {
+                      <span class="field-error">Las contraseñas introducidas no coinciden</span>
+                    }
                   </div>
 
-                  <button type="submit" class="btn-submit">Guardar contraseña</button>
+                  <button type="submit" class="btn-submit" [disabled]="!isPasswordValid || !doPasswordsMatch">
+                    Guardar contraseña
+                  </button>
               </form>
             }
 
@@ -86,7 +94,8 @@ export class ResetPassword implements OnInit {
   showPassword = false;
   showConfirmPassword = false;
 
-  private passwordRegex = /^(?=.*[A-Za-z])(?=.*\d).{6,}$/;
+  // NUEVO REGEX: Mínimo 8 caracteres, 1 minúscula, 1 mayúscula, 1 número y 1 símbolo/especial
+  private passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
   constructor(
     private route: ActivatedRoute,
@@ -101,16 +110,20 @@ export class ResetPassword implements OnInit {
     }
   }
 
+  // Getters reactivos para evaluar en tiempo real en la vista
+  get isPasswordValid(): boolean {
+    return this.passwordRegex.test(this.password);
+  }
+
+  get doPasswordsMatch(): boolean {
+    return this.password === this.confirmPassword;
+  }
+
   actualizarPassword() {
     this.errorMsg = '';
 
-    if (!this.passwordRegex.test(this.password)) {
-      this.errorMsg = 'La contraseña debe tener al menos 6 caracteres, incluyendo una letra y un número.';
-      return;
-    }
-
-    if (this.password !== this.confirmPassword) {
-      this.errorMsg = 'Las contraseñas no coinciden.';
+    if (!this.isPasswordValid || !this.doPasswordsMatch) {
+      this.errorMsg = 'Por favor, corrige los errores del formulario antes de continuar.';
       return;
     }
     
