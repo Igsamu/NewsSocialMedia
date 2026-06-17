@@ -44,10 +44,10 @@ async function enviarCodigoVerificacion(correo) {
 }
 
 async function enviarEmailRecuperacion(correo, token) {
-  const resetLink = `https://tu-dominio.com/reset-password?token=${token}`;
+  const resetLink = `https://news-social-media-c2jn.vercel.app/reset-password?token=${token}`;
   
   await resend.emails.send({
-    from: 'onboarding@resend.dev',
+    from: 'admin@trenx.es',
     to: correo,
     subject: "Restablecer tu contraseña",
     html: `
