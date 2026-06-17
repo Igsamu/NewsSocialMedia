@@ -1,5 +1,29 @@
 <div class="app-container">
-  <aside class="sidebar-left-container" aria-label="Navegación principal"> 
+  <header class="mobile-header">
+    <div class="mobile-logo-wrapper">
+      <h1 class="mobile-brand">Trenx</h1>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-logo">
+        <path d="M 0 125 L 500 125 M 0 250 L 500 250 M 0 375 L 500 375 M 125 0 L 125 500 M 250 0 L 250 500 M 375 0 L 375 500" class="logo-grid" stroke-width="1.5" opacity="0.4"/>  
+        <g transform="translate(0, 5)">
+          <polygon points="100,160 400,160 360,210 140,210" class="logo-trapezoid"/>    
+          <polygon points="215,235 285,235 285,365 215,315" fill="#FF5A00"/>
+          <rect x="240" y="115" width="20" height="20" fill="#FF5A00"/>
+        </g>
+      </svg>
+    </div>
+    
+    <button class="btn-menu" (click)="toggleMenu()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z" />
+      </svg>
+    </button>
+  </header>
+
+  @if (menuAbierto()) {
+    <div class="sidebar-backdrop" (click)="toggleMenu()"></div>
+  }
+
+  <aside class="sidebar-left-container" [class.menu-open]="menuAbierto()" aria-label="Navegación principal" (click)="cerrarSiEsLink($event)"> 
     <app-sidebar-left></app-sidebar-left>
   </aside>
 

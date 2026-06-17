@@ -7,13 +7,33 @@
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   position: relative;
   padding: 40px 20px;
-  transition: background-color 0.3s ease;
+  box-sizing: border-box;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.toggle-wrapper {
+/* --- ELEMENTOS ESCRITORIO --- */
+.toggle-wrapper-desktop {
   position: absolute;
   top: 24px;
   right: 24px;
+  display: block;
+}
+
+.mobile-header,
+.logo-area-mobile {
+  display: none;
+}
+
+.logo-area-desktop {
+  display: block;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.brand-logo-large {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 24px;
 }
 
 .register-box {
@@ -24,45 +44,45 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--accent-color);
+  /* Tu borde naranja intacto */
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.logo-area {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.brand-logo {
-  width: 120px;
-  height: 120px;
-  margin-bottom: 24px;
-}
-
-.logo-bg {
-  fill: #090A0F;
-  transition: fill 0.3s ease;
-}
-
+/* --- CONTROL DE TEMAS --- */
 .logo-grid {
   stroke: #1E202B;
-  transition: stroke 0.3s ease;
+  transition: stroke 0.25s;
 }
 
 .logo-trapezoid {
-  fill: var(--text-primary);
-  transition: fill 0.3s ease;
+  fill: #F8F9FA;
+  transition: fill 0.25s;
 }
 
-.logo-area h1 {
+:host-context(.light-theme) .logo-grid,
+:host-context([data-theme="light"]) .logo-grid,
+:host-context(.light) .logo-grid {
+  stroke: #C6D4DF;
+}
+
+:host-context(.light-theme) .logo-trapezoid,
+:host-context([data-theme="light"]) .logo-trapezoid,
+:host-context(.light) .logo-trapezoid {
+  fill: #12141D;
+}
+
+/* --- INPUTS Y TEXTOS --- */
+.logo-area-desktop h1,
+.logo-area-mobile h2 {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
   margin: 0 0 8px 0;
   letter-spacing: -0.5px;
 }
 
-.logo-area .subtitle {
+.subtitle {
   font-size: 14px;
   color: var(--text-secondary);
   margin: 0;
@@ -72,46 +92,51 @@
 .input-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .input-group label {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 8px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .input-group input {
   padding: 12px 14px;
   font-size: 14px;
   border: 1px solid var(--border-color);
-  background-color: var(--bg-input);
+  background-color: var(--hover-bg);
   color: var(--text-primary);
   transition: all 0.2s ease;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .input-group input:focus {
   outline: none;
   border-color: var(--accent-color);
-  box-shadow: 0 0 0 3px rgba(255, 90, 0, 0.12);
+  background-color: transparent;
+  box-shadow: 0 0 0 1px var(--accent-color);
 }
 
 .field-error {
   color: #ef4444;
   font-size: 12px;
-  margin-top: 6px;
   font-weight: 500;
+  margin-top: 5px;
   display: block;
 }
 
 .error-banner {
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.2);
   color: #ef4444;
   padding: 12px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   margin-bottom: 20px;
   display: flex;
   align-items: center;
@@ -120,20 +145,22 @@
 
 #register-container button {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   background-color: var(--accent-color);
   color: #ffffff;
   border: none;
   cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   transition: all 0.2s ease;
   margin-top: 10px;
 }
 
 #register-container button:hover {
   background-color: var(--accent-hover);
-  box-shadow: 0 4px 12px rgba(255, 90, 0, 0.2);
+  transform: translateY(-1px);
 }
 
 #register-container button:active {
@@ -146,6 +173,7 @@
   color: var(--text-secondary);
   text-decoration: none;
   font-size: 13px;
+  font-weight: 600;
   transition: color 0.2s ease;
 }
 
@@ -153,28 +181,82 @@
   color: var(--accent-color);
 }
 
-.verify-code-input {
+.resend-container {
   text-align: center;
-  font-size: 24px !important;
-  letter-spacing: 0.5em !important;
-  font-family: monospace;
-  font-weight: 700;
-  text-transform: uppercase;
+  margin-top: 20px;
 }
 
-.register-box form {
-  display: flex;
-  flex-direction: column;
+.resend-disabled {
+  color: var(--text-secondary);
+  font-size: 14px;
+  opacity: 0.7;
 }
 
-:host-context(.light-theme) .logo-bg,
-:host-context([data-theme="light"]) .logo-bg,
-:host-context(.light) .logo-bg {
-  fill: #FFFFFF;
+.resend-active {
+  color: var(--accent-color);
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  font-weight: 500;
 }
 
-:host-context(.light-theme) .logo-grid,
-:host-context([data-theme="light"]) .logo-grid,
-:host-context(.light) .logo-grid {
-  stroke: #C6D4DF;
+/* --- EXCLUSIVO MÓVIL --- */
+@media (max-width: 480px) {
+  #register-container {
+    padding-top: 80px;
+  }
+
+  .toggle-wrapper-desktop,
+  .logo-area-desktop {
+    display: none;
+  }
+
+  .mobile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 55px;
+    background-color: var(--bg-color);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 20px;
+    z-index: 999;
+  }
+
+  .header-logo-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-text {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: -1px;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .brand-logo-mini {
+    width: 32px;
+    height: 32px;
+    display: block;
+  }
+
+  .logo-area-mobile {
+    display: block;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  .register-box {
+    padding: 10px 15px;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
 }
