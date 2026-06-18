@@ -115,7 +115,13 @@
 
         <button type="submit">Registrarse</button>
       </form>
-      <a routerLink="/login" class="login-link">¿Ya tienes cuenta? Inicia sesión</a>
+
+      <p style="font-size: 13px; color: var(--text-secondary); text-align: center; margin-top: 15px; line-height: 1.4;">
+        Al pulsar el botón registrarse acepto los 
+        <a routerLink="/legal-terms" target="_blank" style="color: var(--accent-color); text-decoration: none; font-weight: 600;">términos y condiciones</a>
+      </p>
+
+      <a routerLink="/login" class="login-link" style="margin-top: 20px;">¿Ya tienes cuenta? Inicia sesión</a>
     
     } @else {
       <form (ngSubmit)="verificarCodigo()">
