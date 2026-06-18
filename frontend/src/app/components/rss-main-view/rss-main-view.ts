@@ -31,42 +31,38 @@ export class RssMainView implements OnInit {
 
   cargarNoticiasDelMedio() {
     this.loading.set(true);
-    this.userService.getRss().subscribe((fuentes: any) => {
-      const lista = fuentes.rss || fuentes;
-      const fuente = lista.find((f: any) => f.medio === this.medioNombre());
-
-      if (fuente) {
-        this.medioLogo.set(fuente.imagen);
-        this.userService.getFeedContent(fuente.link).subscribe({
-          next: (xml: string) => {
-            if (typeof DOMParser !== 'undefined') {
-              const parser = new DOMParser();
-              const xmlDoc = parser.parseFromString(xml, "text/xml");
-              const items = Array.from(xmlDoc.querySelectorAll("item"));
-
-              const news = items.map(item => ({
-                titular: (item.querySelector("title")?.textContent || '')
-                  .replaceAll('&#039;', "'")
-                  .replaceAll('&quot;', '"')
-                  .replaceAll('&amp;', '&')
-                  .replaceAll('&nbsp;', ' '),
-                link: item.querySelector("link")?.textContent || '#',
-                fecha: item.querySelector("pubDate")?.textContent || ''
-              }));
-
-              const sortedNews = [...news].sort((a, b) => {
-                return new Date(b.fecha).getTime() - new Date(a.fecha).getTime();
-              });
-
-              this.noticias.set(sortedNews);
-            }
-            this.loading.set(false);
-          },
-          error: () => this.loading.set(false)
-        });
-      } else {
-        this.loading.set(false);
-      }
+    this.userService.getRss().subscribe({
+      next: (fuentes: any) => {
+        const lista = fuentes.rss || fuentes;
+        const fuente = lista.find((f: any) => f.medio === this.medioNombre());
+        if (fuente) {
+          this.medioLogo.set(fuente.imagen);
+          this.userService.getFeedContent(fuente.link).subscribe({
+            next: (xml: string) => {
+              if (typeof DOMParser !== 'undefined') {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xml, "text/xml");
+                const items = Array.from(xmlDoc.querySelectorAll("item"));
+                const news = items.map(item => ({
+                  titular: (item.querySelector("title")?.textContent || '')
+                    .replaceAll('&#049;', "'").replaceAll('&quot;', '"')
+                    .replaceAll('&amp;', '&').replaceAll('&nbsp;', ' '),
+                  link: item.querySelector("link")?.textContent || '#',
+                  fecha: item.querySelector("pubDate")?.textContent || ''
+                }));
+                this.noticias.set([...news].sort((a, b) =>
+                  new Date(b.fecha).getTime() - new Date(a.fecha).getTime()
+                ));
+              }
+              this.loading.set(false);
+            },
+            error: () => this.loading.set(false)
+          });
+        } else {
+          this.loading.set(false);
+        }
+      },
+      error: () => this.loading.set(false)
     });
   }
 

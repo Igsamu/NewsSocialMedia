@@ -1,0 +1,20 @@
+<div class="options-container">
+    <div class="options-box">
+        <h2>Opciones del Sistema</h2>
+        <p class="subtitle">Personaliza cómo interactúas con tus flujos de información</p>
+
+        <div class="divider"></div>
+
+        <div class="option-item">
+            <div class="option-info">
+                <span class="option-label">Actualización automática</span>
+                <p class="option-description">Refrescar el feed en segundo plano cada 3 minutos.</p>
+            </div>
+
+            <label class="switch">
+                <input type="checkbox" [checked]="settingsService.autoUpdate()" (change)="toggleAutoUpdate($event)">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+</div>

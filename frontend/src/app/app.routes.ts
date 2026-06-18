@@ -17,6 +17,7 @@ import { adminAuthGuard } from "./utils/guards/admin-auth-guard";
 // Importa los nuevos componentes (ajusta las rutas si las carpetas se llaman distinto)
 import { ForgotPassword } from "./components/forgot-password/forgot-password";
 import { ResetPassword } from "./components/reset-password/reset-password";
+import { Options } from "./components/options/options";
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -34,6 +35,7 @@ export const routes: Routes = [
       { path: 'my-media', component: MyMedia },
       { path: 'explore', component: Explore },
       { path: 'rss-view/:medio', component: RssMainView },
+      { path: 'options', component: Options },
     ]
   },
   {
