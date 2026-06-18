@@ -78,7 +78,7 @@ module.exports = {
             },
             signal: AbortSignal.timeout(10000)
           });
-
+if (!active) console.error(`[NO OK] ${rss.medio} | status: ${response.status}`);
           return { ...rss, active: response.ok };
         } catch (error) {
           return { ...rss, active: false };
