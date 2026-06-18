@@ -1,4 +1,9 @@
 <div class="feed-list">
+  @if (nuevasNoticias().length > 0) {
+    <div class="refresh-banner" (click)="inyectarNuevosPosts()">
+      ↑ {{ nuevasNoticias().length }} nueva{{ nuevasNoticias().length === 1 ? '' : 's' }} noticia{{ nuevasNoticias().length === 1 ? '' : 's' }}
+    </div>
+  }
   @if (cargando()) {
     <div class="loading-box">
       <div class="spinner"></div>
@@ -13,9 +18,7 @@
           </div>
           <span class="fecha-tag">{{ noticia.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
         </div>
-
-        <h3 class="title"> {{ noticia.titular }} </h3>
-
+        <h3 class="title">{{ noticia.titular }}</h3>
         <button class="read-more-btn" (click)="verNoticia(noticia.link)">
           Leer más
         </button>
