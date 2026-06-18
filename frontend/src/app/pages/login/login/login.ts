@@ -17,6 +17,7 @@ export class Login {
   correo = '';
   password = '';
   errorMsg = '';
+  showPassword = false;
 
   constructor(
     private readonly authService: AuthService,

@@ -33,6 +33,8 @@ export class Register implements OnDestroy {
   codigoIntroducido = '';
   tokenTemporal = '';
   datosPendientes: any = null;
+  showPassword = false;
+  showConfirmPassword = false;
 
   contadorReenvio = 60;
   private intervaloId: any = null;
