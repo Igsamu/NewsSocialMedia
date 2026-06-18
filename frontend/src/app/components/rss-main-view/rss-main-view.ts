@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, signal, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { UserService } from '../../utils/services/user.service';
+import { parsearFeed, ordenarPorFecha } from '../../utils/utils/rss-parser.util';
 
 @Component({
   selector: 'app-rss-main-view',
@@ -10,7 +11,7 @@ import { UserService } from '../../utils/services/user.service';
   templateUrl: './rss-main-view.html',
   styleUrl: './rss-main-view.css'
 })
-export class RssMainView implements OnInit {
+export class RssMainView implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly userService = inject(UserService);
   private readonly platformId = inject(PLATFORM_ID);
@@ -19,18 +20,29 @@ export class RssMainView implements OnInit {
   medioLogo = signal('');
   noticias = signal<any[]>([]);
   loading = signal(true);
+  nuevasNoticias = signal<any[]>([]);
+  private intervalId: any;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
       this.route.params.subscribe(params => {
         this.medioNombre.set(params['medio']);
-        this.cargarNoticiasDelMedio();
+        this.nuevasNoticias.set([]);
+        this.cargarNoticiasDelMedio(true);
+        this.iniciarTemporizador();
       });
     }
   }
 
-  cargarNoticiasDelMedio() {
-    this.loading.set(true);
+  iniciarTemporizador() {
+    if (this.intervalId) clearInterval(this.intervalId);
+    this.intervalId = setInterval(() => {
+      this.cargarNoticiasDelMedio(false);
+    }, 80000);
+  }
+
+  cargarNoticiasDelMedio(esCargaInicial: boolean) {
+    if (esCargaInicial) this.loading.set(true);
     this.userService.getRss().subscribe({
       next: (fuentes: any) => {
         const lista = fuentes.rss || fuentes;
@@ -39,34 +51,39 @@ export class RssMainView implements OnInit {
           this.medioLogo.set(fuente.imagen);
           this.userService.getFeedContent(fuente.link).subscribe({
             next: (xml: string) => {
-              if (typeof DOMParser !== 'undefined') {
-                const parser = new DOMParser();
-                const xmlDoc = parser.parseFromString(xml, "text/xml");
-                const items = Array.from(xmlDoc.querySelectorAll("item"));
-                const news = items.map(item => ({
-                  titular: (item.querySelector("title")?.textContent || '')
-                    .replaceAll('&#049;', "'").replaceAll('&quot;', '"')
-                    .replaceAll('&amp;', '&').replaceAll('&nbsp;', ' '),
-                  link: item.querySelector("link")?.textContent || '#',
-                  fecha: item.querySelector("pubDate")?.textContent || ''
-                }));
-                this.noticias.set([...news].sort((a, b) =>
-                  new Date(b.fecha).getTime() - new Date(a.fecha).getTime()
-                ));
+              const noticias = ordenarPorFecha(
+                parsearFeed(xml, { medio: fuente.medio, imagen: fuente.imagen })
+              );
+              if (esCargaInicial) {
+                this.noticias.set(noticias);
+                this.nuevasNoticias.set([]);
+              } else {
+                const linksActuales = new Set(this.noticias().map(n => n.link));
+                const filtradas = noticias.filter(n => !linksActuales.has(n.link));
+                this.nuevasNoticias.set(filtradas);
               }
-              this.loading.set(false);
+              if (esCargaInicial) this.loading.set(false);
             },
-            error: () => this.loading.set(false)
+            error: () => { if (esCargaInicial) this.loading.set(false); }
           });
         } else {
-          this.loading.set(false);
+          if (esCargaInicial) this.loading.set(false);
         }
       },
-      error: () => this.loading.set(false)
+      error: () => { if (esCargaInicial) this.loading.set(false); }
     });
+  }
+
+  inyectarNuevosPosts() {
+    this.noticias.set([...this.nuevasNoticias(), ...this.noticias()]);
+    this.nuevasNoticias.set([]);
   }
 
   verNoticia(url: string) {
     window.open(url, '_blank');
+  }
+
+  ngOnDestroy() {
+    if (this.intervalId) clearInterval(this.intervalId);
   }
 }

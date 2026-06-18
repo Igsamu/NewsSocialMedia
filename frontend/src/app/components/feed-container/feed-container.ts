@@ -3,6 +3,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../utils/services/user.service';
 import { SettingsService } from '../../utils/services/settings.service';
+import { parsearFeed, ordenarPorFecha } from '../../utils/utils/rss-parser.util';
 import { forkJoin, Observable, interval, Subscription } from 'rxjs';
 
 @Component({
@@ -57,7 +58,12 @@ export class FeedContainerComponent implements OnInit, OnDestroy {
     const peticiones: Observable<string>[] = fuentes.map(f => this.userService.getFeedContent(f.link));
     forkJoin<string[]>(peticiones).subscribe({
       next: (xmls) => {
-        const todasNoticias = this.extraerNoticias(xmls, fuentes);
+        let todas: any[] = [];
+        xmls.forEach((xml, i) => {
+          todas = [...todas, ...parsearFeed(xml, fuentes[i])];
+        });
+        const todasNoticias = ordenarPorFecha(todas);
+
         if (esCargaInicial || this.settingsService.autoUpdate()) {
           this.noticias.set(todasNoticias);
           this.nuevasNoticias.set([]);
@@ -70,29 +76,6 @@ export class FeedContainerComponent implements OnInit, OnDestroy {
       },
       error: () => this.cargando.set(false)
     });
-  }
-
-  private extraerNoticias(xmls: string[], fuentes: any[]): any[] {
-    let todas: any[] = [];
-    if (typeof DOMParser === 'undefined') return [];
-    const parser = new DOMParser();
-    xmls.forEach((xml, i) => {
-      const xmlDoc = parser.parseFromString(xml, "text/xml");
-      const items = Array.from(xmlDoc.querySelectorAll("item"));
-      const mapeadas = items.map(item => ({
-        titular: (item.querySelector("title")?.textContent || '')
-          .replaceAll('&#039;', "'").replaceAll('&quot;', '"')
-          .replaceAll('&amp;', '&').replaceAll('&nbsp;', ' '),
-        link: item.querySelector("link")?.textContent || '#',
-        fecha: item.querySelector("pubDate")?.textContent || '',
-        medio: fuentes[i].medio,
-        logo: fuentes[i].imagen
-      }));
-      todas = [...todas, ...mapeadas];
-    });
-    return [...todas].sort((a, b) =>
-      new Date(b.fecha).getTime() - new Date(a.fecha).getTime()
-    );
   }
 
   inyectarNuevosPosts() {
