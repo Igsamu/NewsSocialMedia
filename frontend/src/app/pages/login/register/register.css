@@ -11,7 +11,6 @@
   transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* --- ELEMENTOS ESCRITORIO --- */
 .toggle-wrapper-desktop {
   position: absolute;
   top: 24px;
@@ -48,7 +47,6 @@
   transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* --- CONTROL DE TEMAS --- */
 .logo-grid {
   stroke: #1E202B;
   transition: stroke 0.25s;
@@ -71,7 +69,6 @@
   fill: #12141D;
 }
 
-/* --- INPUTS Y TEXTOS --- */
 .logo-area-desktop h1,
 .logo-area-mobile h2 {
   font-size: 24px;
@@ -103,7 +100,6 @@
   letter-spacing: 0.5px;
 }
 
-/* --- ESTRUCTURA DEL OJO Y PASSWORD --- */
 .password-wrapper {
   position: relative;
   display: flex;
@@ -123,7 +119,7 @@
 }
 
 .password-wrapper input {
-  padding-right: 44px; /* Espacio para que no pise el ojo */
+  padding-right: 44px;
 }
 
 .input-group input:focus {
@@ -164,7 +160,6 @@
   opacity: 1;
   color: var(--accent-color);
 }
-/* --- FIN ESTRUCTURA OJO --- */
 
 .field-error {
   color: #ef4444;
@@ -212,7 +207,7 @@
 }
 
 .login-link {
-  margin-top: 24px;
+  margin-top: 20px;
   text-align: center;
   color: var(--text-secondary);
   text-decoration: none;
@@ -244,7 +239,6 @@
   font-weight: 500;
 }
 
-/* --- EXCLUSIVO MÓVIL --- */
 @media (max-width: 480px) {
   #register-container {
     padding-top: 80px;

@@ -18,6 +18,7 @@ import { adminAuthGuard } from "./utils/guards/admin-auth-guard";
 import { ForgotPassword } from "./components/forgot-password/forgot-password";
 import { ResetPassword } from "./components/reset-password/reset-password";
 import { Options } from "./components/options/options";
+import { LegalTerms } from "./components/legal-terms/legal-terms";
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -26,6 +27,7 @@ export const routes: Routes = [
   { path: 'forgot-password', component: ForgotPassword },
   { path: 'reset-password', component: ResetPassword },
   { path: 'rss-selection', component: RssSelection },
+  { path: 'legal-terms', component: LegalTerms },
   {
     path: 'main',
     component: Main,
