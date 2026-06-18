@@ -83,7 +83,7 @@ module.exports = {
               'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
               'Accept': 'application/rss+xml, application/xml, text/xml, */*'
             },
-            signal: AbortSignal.timeout(5000)
+            signal: AbortSignal.timeout(10000)
           });
 
           if (!response.ok) return { ...rss, active: false };
@@ -108,7 +108,6 @@ module.exports = {
       });
 
     } catch (error) {
-      console.error('--- ERROR EN STATS RSS ---', error.message);
       res.status(500).json({ error: "Error al verificar el estado de los RSS" });
     }
   },
