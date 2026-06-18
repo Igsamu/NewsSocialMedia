@@ -1,17 +1,29 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../utils/services/admin.service';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './user-management.html',
   styleUrl: './user-management.css',
 })
 export class UserManagement implements OnInit {
-  usuarios: any[] = [];
+  usuarios = signal<any[]>([]);
+  busqueda = signal('');
   loading = false;
+
+  usuariosFiltrados = computed(() => {
+    const texto = this.busqueda().toLowerCase().trim();
+    if (!texto) return this.usuarios();
+    return this.usuarios().filter(u =>
+      u.nombre?.toLowerCase().includes(texto) ||
+      u.nick?.toLowerCase().includes(texto) ||
+      u.correo?.toLowerCase().includes(texto)
+    );
+  });
 
   constructor(
     private readonly adminService: AdminService,
@@ -25,10 +37,9 @@ export class UserManagement implements OnInit {
   cargarUsuarios(): void {
     this.loading = true;
     this.cdr.detectChanges();
-
     this.adminService.getAllUsers().subscribe({
       next: (data) => {
-        this.usuarios = data;
+        this.usuarios.set(data);
         this.loading = false;
         this.cdr.detectChanges();
       },
@@ -43,9 +54,7 @@ export class UserManagement implements OnInit {
   borrarUsuario(id: number): void {
     if (confirm('¿Estás seguro de que deseas eliminar permanentemente este usuario?')) {
       this.adminService.deleteUser(id).subscribe({
-        next: () => {
-          this.cargarUsuarios();
-        },
+        next: () => this.cargarUsuarios(),
         error: (err) => console.error(err)
       });
     }
@@ -56,14 +65,12 @@ export class UserManagement implements OnInit {
   }
 
   restablecerBaseDatos(): void {
-    const confirmacion1 = confirm('¡ADERTENCIA CRÍTICA! Esta acción eliminará a todos los usuarios del sistema excepto a los administradores. ¿Quieres continuar?');
+    const confirmacion1 = confirm('¡ADVERTENCIA CRÍTICA! Esta acción eliminará a todos los usuarios del sistema excepto a los administradores. ¿Quieres continuar?');
     if (confirmacion1) {
       const confirmacion2 = confirm('¿Estás absolutamente seguro? Esta acción es irreversible.');
       if (confirmacion2) {
         this.adminService.resetDatabase().subscribe({
-          next: () => {
-            this.cargarUsuarios();
-          },
+          next: () => this.cargarUsuarios(),
           error: (err) => console.error(err)
         });
       }

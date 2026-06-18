@@ -4,10 +4,28 @@
       <h1>Gestión de Usuarios</h1>
       <p class="subtitle">Administra los accesos, roles y cuentas del sistema</p>
     </div>
-    <button (click)="restablecerBaseDatos()" class="btn-danger-action">
-      Restablecer Base de Datos
-    </button>
+    <div class="header-actions">
+      <button (click)="cargarUsuarios()" class="btn-refresh" [disabled]="loading">
+        Actualizar
+      </button>
+      <button (click)="restablecerBaseDatos()" class="btn-danger-action">
+        Restablecer Base de Datos
+      </button>
+    </div>
   </header>
+
+  <div class="search-bar">
+    <input
+      type="text"
+      placeholder="Buscar por nombre, nick o correo..."
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+      class="search-input"
+    />
+    @if (busqueda()) {
+      <button class="search-clear" (click)="busqueda.set('')">✕</button>
+    }
+  </div>
 
   <div class="table-card">
     @if (loading) {
@@ -29,7 +47,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (user of usuarios; track user.id) {
+            @for (user of usuariosFiltrados(); track user.id) {
               <tr>
                 <td><span class="id-tag">#{{ user.id }}</span></td>
                 <td><span class="user-name">{{ user.nombre }}</span></td>
@@ -52,7 +70,9 @@
               </tr>
             } @empty {
               <tr>
-                <td colspan="7" class="empty-table">No se encontraron usuarios en el sistema.</td>
+                <td colspan="7" class="empty-table">
+                  {{ busqueda() ? 'No se encontraron usuarios con ese criterio.' : 'No se encontraron usuarios en el sistema.' }}
+                </td>
               </tr>
             }
           </tbody>
