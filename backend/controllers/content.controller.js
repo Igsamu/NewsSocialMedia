@@ -75,41 +75,41 @@ module.exports = {
     try {
       const [allRss] = await pool.execute("SELECT id, medio, link FROM rss");
 
-      const results = await Promise.all(
-        allRss.map(async (rss) => {
-          try {
-            const response = await fetch(rss.link, {
-              method: "GET",
-              headers: {
-                "User-Agent":
-                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                Accept: "application/rss+xml, application/xml, text/xml, */*",
-              },
-              signal: AbortSignal.timeout(5000),
-            });
+      const results = await Promise.all(allRss.map(async (rss) => {
+        try {
+          const response = await fetch(rss.link, {
+            method: 'GET',
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+              'Accept': 'application/rss+xml, application/xml, text/xml, */*'
+            },
+            signal: AbortSignal.timeout(5000)
+          });
 
-            if (!response.ok) return { ...rss, active: false };
+          if (!response.ok) return { ...rss, active: false };
 
-            const text = await response.text();
-            const tieneItems =
-              text.includes("<item>") || text.includes("<item ");
-            return { ...rss, active: tieneItems };
-          } catch (error) {
-            return { ...rss, active: false };
-          }
-        }),
-      );
+          const text = await response.text();
+          const tieneContenido =
+            text.includes('<item') ||
+            text.includes('<entry') ||
+            text.includes('<rss') ||
+            text.includes('<channel');
+          return { ...rss, active: tieneContenido };
+
+        } catch (error) {
+          return { ...rss, active: false };
+        }
+      }));
 
       res.json({
         total: results.length,
-        activeCount: results.filter((r) => r.active).length,
-        inactive: results.filter((r) => !r.active),
+        activeCount: results.filter(r => r.active).length,
+        inactive: results.filter(r => !r.active)
       });
+
     } catch (error) {
-      console.error("--- ERROR EN STATS RSS ---", error.message);
-      res
-        .status(500)
-        .json({ error: "Error al verificar el estado de los RSS" });
+      console.error('--- ERROR EN STATS RSS ---', error.message);
+      res.status(500).json({ error: "Error al verificar el estado de los RSS" });
     }
   },
 
