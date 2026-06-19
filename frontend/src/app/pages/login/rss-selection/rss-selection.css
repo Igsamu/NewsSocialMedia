@@ -267,4 +267,27 @@
   .no-sources {
     grid-column: span 2;
   }
+
+  .search-box {
+    margin-bottom: 16px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 10px 16px;
+    background-color: var(--hover-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .search-box input:focus {
+    outline: none;
+    background-color: transparent;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color);
+  }
 }

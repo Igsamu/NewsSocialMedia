@@ -13,6 +13,17 @@
     >
   </div>
 
+  <div class="filter-bar">
+    <button 
+      type="button"
+      class="btn-filter"
+      [class.active]="soloSeleccionados()"
+      (click)="soloSeleccionados.set(!soloSeleccionados())"
+    >
+      {{ soloSeleccionados() ? 'Ver todas' : 'Ver mis fuentes' }}
+    </button>
+  </div>
+
   @if (loading()) {
     <div class="loading-box">
       <div class="spinner"></div>
@@ -30,17 +41,15 @@
           <div class="selection-indicator">
             @if (rss.seleccionado) { <span class="check">✓</span> }
           </div>
-          
           <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">
           <span class="rss-name">{{ rss.medio }}</span>
         </button>
       } @empty {
         <div class="no-results">
-          No se encontraron fuentes para "{{ busqueda() }}"
+          {{ soloSeleccionados() ? 'No tienes fuentes seleccionadas.' : 'No se encontraron fuentes para "' + busqueda() + '"' }}
         </div>
       }
     </div>
-
     <div class="save-container">
       <button class="btn-save-integrated" (click)="guardar()">
         Guardar cambios
