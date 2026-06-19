@@ -19,19 +19,26 @@ export class MyMedia {
   rssList = signal<any[]>([]);
   busqueda = signal('');
   loading = signal(true);
+  soloSeleccionados = signal(false);
   userId: number | null = null;
 
   rssFiltrados = computed(() => {
     const term = this.busqueda().toLowerCase().trim();
-    
-    if (!term) return this.rssList();
+    const lista = !term
+      ? this.rssList()
+      : this.rssList().filter(rss => {
+          const nombreMedio = (rss.medio || '').toLowerCase();
+          const categorias = (rss.categorias || '').toLowerCase();
+          return nombreMedio.includes(term) || categorias.includes(term);
+        });
 
-    return this.rssList().filter(rss => {
-      const nombreMedio = (rss.medio || '').toLowerCase();
-      const categorias = (rss.categorias || '').toLowerCase();
-      
-      return nombreMedio.includes(term) || categorias.includes(term);
-    });
+    const filtradosPorSeleccion = this.soloSeleccionados()
+      ? lista.filter(rss => rss.seleccionado)
+      : lista;
+
+    return [...filtradosPorSeleccion].sort((a, b) =>
+      (a.medio || '').localeCompare(b.medio || '', 'es')
+    );
   });
 
   constructor() {
@@ -48,7 +55,6 @@ export class MyMedia {
 
   private cargarDatos() {
     if (!this.userId) return;
-
     forkJoin({
       todas: this.userService.getRss(),
       usuario: this.userService.getUserRss(this.userId)
@@ -56,14 +62,11 @@ export class MyMedia {
       next: (res: any) => {
         const todas = res.todas?.rss || res.todas || [];
         const usuario = res.usuario?.rss || res.usuario || [];
-
         const idsUsuario = new Set(usuario.map((r: any) => r.id));
-
         const listaFinal = todas.map((rss: any) => ({
           ...rss,
           seleccionado: idsUsuario.has(rss.id)
         }));
-
         this.rssList.set(listaFinal);
         this.loading.set(false);
       },
@@ -82,15 +85,11 @@ export class MyMedia {
 
   guardar() {
     if (!this.userId) return;
-
     const idsSeleccionados = this.rssList()
       .filter(r => r.seleccionado)
       .map(r => r.id);
-
     this.userService.setUserRss(this.userId, idsSeleccionados).subscribe({
-      next: () => {
-        this.router.navigate(['/main']);
-      },
+      next: () => this.router.navigate(['/main']),
       error: (err) => console.error('Error al guardar', err)
     });
   }

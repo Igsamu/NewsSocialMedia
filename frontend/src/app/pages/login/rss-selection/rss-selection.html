@@ -41,19 +41,27 @@
       <p class="subtitle">Selecciona los canales para tu feed</p>
     </div>
 
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Buscar fuente por nombre o categoría..."
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+      >
+    </div>
+
     <div class="rss-list">
-      @for (rss of rssList; track rss.id) {
-        <label class="rss-item" [class.selected]="rss.seleccionado">
-          <input type="checkbox" [(ngModel)]="rss.seleccionado" class="hidden-checkbox">
-          <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">                
-          <span>{{ rss.medio }}</span>                
+      @for (rss of rssFiltrados(); track rss.id) {
+        <label class="rss-item" [class.selected]="rss.seleccionado" (click)="toggleSeleccion(rss.id)">
+          <img [src]="rss.imagen" [alt]="rss.medio" class="rss-logo">
+          <span>{{ rss.medio }}</span>
         </label>
       } @empty {
         <p class="no-sources">No hay fuentes disponibles.</p>
       }
     </div>
 
-    <button type="button" (click)="guardarSeleccion()" [disabled]="rssList.length === 0">
+    <button type="button" (click)="guardarSeleccion()" [disabled]="rssList().length === 0">
       Guardar fuentes
     </button>
   </div>

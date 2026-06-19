@@ -5,13 +5,11 @@
   color: var(--text-primary);
   min-height: 100vh;
 }
-
 .config-header {
   margin-bottom: 30px;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 15px;
 }
-
 .config-header h2 {
   font-size: 24px;
   font-weight: 800;
@@ -19,49 +17,64 @@
   letter-spacing: -0.5px;
   color: var(--text-primary);
 }
-
 .config-header p {
   font-size: 14px;
   color: var(--text-secondary);
   margin: 0;
 }
-
 .search-box {
-  margin-bottom: 25px;
+  margin-bottom: 15px;
   position: relative;
 }
-
 .search-box input {
   width: 100%;
   padding: 12px 20px;
   background-color: var(--hover-bg);
   border: 1px solid var(--border-color);
-  border-radius: 0px !important;
   color: var(--text-primary);
   font-size: 15px;
   transition: all 0.2s ease;
   box-sizing: border-box;
 }
-
 .search-box input:focus {
   outline: none;
   background-color: transparent;
   border-color: #FF5A00;
   box-shadow: 0 0 0 1px #FF5A00;
 }
-
+.filter-bar {
+  margin-bottom: 20px;
+}
+.btn-filter {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+.btn-filter:hover {
+  border-color: #FF5A00;
+  color: #FF5A00;
+}
+.btn-filter.active {
+  background-color: #FF5A00;
+  border-color: #FF5A00;
+  color: #ffffff;
+}
 .rss-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 15px;
   margin-bottom: 30px;
 }
-
 .rss-card {
   appearance: none;
   background: transparent;
   border: 1px solid var(--border-color);
-  border-radius: 0px !important;
   padding: 20px 10px;
   display: flex;
   flex-direction: column;
@@ -72,32 +85,26 @@
   font-family: inherit;
   width: 100%;
 }
-
 .rss-card:hover {
   background-color: rgba(255, 90, 0, 0.03);
   border-color: rgba(255, 90, 0, 0.3);
 }
-
 .rss-card.selected {
   border-color: #FF5A00;
   background-color: rgba(255, 90, 0, 0.05);
 }
-
 .rss-card:focus {
   outline: none;
   box-shadow: 0 0 0 1px #FF5A00;
 }
-
 .rss-logo {
   width: 48px;
   height: 48px;
   object-fit: contain;
-  border-radius: 0px !important;
   margin-bottom: 12px;
   border: 1px solid var(--border-color);
   background-color: #ffffff;
 }
-
 .rss-name {
   font-size: 14px;
   font-weight: 700;
@@ -105,7 +112,6 @@
   text-align: center;
   word-break: break-word;
 }
-
 .selection-indicator {
   position: absolute;
   top: 8px;
@@ -113,25 +119,21 @@
   width: 16px;
   height: 16px;
   border: 2px solid var(--border-color);
-  border-radius: 0px !important;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
   background-color: transparent;
 }
-
 .selected .selection-indicator {
   background-color: #FF5A00;
   border-color: #FF5A00;
 }
-
 .check {
   color: #ffffff;
   font-size: 11px;
   font-weight: 900;
 }
-
 .save-container {
   display: flex;
   justify-content: center;
@@ -139,13 +141,11 @@
   margin-top: 20px;
   border-top: 1px solid var(--border-color);
 }
-
 .btn-save-integrated {
   background-color: #FF5A00;
   color: #ffffff;
   border: none;
   padding: 14px 40px;
-  border-radius: 0px !important;
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.5px;
@@ -156,33 +156,27 @@
   min-width: 180px;
   box-shadow: 0 4px 15px rgba(255, 90, 0, 0.2);
 }
-
 .btn-save-integrated:hover {
   background-color: #e04f00;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(255, 90, 0, 0.35);
 }
-
 .btn-save-integrated:active {
   transform: translateY(0);
 }
-
 .loading-box {
   width: 100%;
   padding: 80px 0;
   text-align: center;
 }
-
 .spinner {
   width: 28px;
   height: 28px;
   border: 3px solid var(--border-color);
   border-top-color: #FF5A00;
-  border-radius: 0px !important;
   animation: spin 0.8s linear infinite;
   margin: 0 auto;
 }
-
 .no-results {
   grid-column: 1 / -1;
   text-align: center;
@@ -190,26 +184,19 @@
   font-size: 15px;
   color: var(--text-secondary);
   border: 1px dashed var(--border-color);
-  border-radius: 0px !important;
 }
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
 ::-webkit-scrollbar {
   width: 6px;
 }
-
 ::-webkit-scrollbar-track {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
   background: var(--border-color);
-  border-radius: 0px !important;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: #FF5A00;
 }

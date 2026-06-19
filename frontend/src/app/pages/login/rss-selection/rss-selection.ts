@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectorRef, signal, computed } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,8 +13,22 @@ import { UserService } from '../../../utils/services/user.service';
   styleUrl: './rss-selection.css',
 })
 export class RssSelection implements OnInit {
-  rssList: any[] = [];
+  rssList = signal<any[]>([]);
+  busqueda = signal('');
   userId: number | null = null;
+
+  rssFiltrados = computed(() => {
+    const term = this.busqueda().toLowerCase().trim();
+    const lista = !term
+      ? this.rssList()
+      : this.rssList().filter(rss =>
+          (rss.medio || '').toLowerCase().includes(term) ||
+          (rss.categorias || '').toLowerCase().includes(term)
+        );
+    return [...lista].sort((a, b) =>
+      (a.medio || '').localeCompare(b.medio || '', 'es')
+    );
+  });
 
   constructor(
     private readonly userService: UserService,
@@ -34,39 +48,30 @@ export class RssSelection implements OnInit {
   private cargarListaRss(): void {
     this.userService.getRss().subscribe({
       next: (res: any) => {
-        const listadoOriginal = res.rss || res;
-        this.mapearRss(listadoOriginal);
+        const listado = res.rss || res;
+        if (Array.isArray(listado)) {
+          this.rssList.set(listado.map((item: any) => ({ ...item, seleccionado: false })));
+          this.cdr.detectChanges();
+        }
       },
-      error: (err) => {
-        console.error(err);
-      }
+      error: (err) => console.error(err)
     });
   }
 
-  private mapearRss(listado: any): void {
-    if (Array.isArray(listado)) {
-      this.rssList = listado.map((item: any) => ({
-        ...item,
-        seleccionado: false
-      }));
-      this.cdr.detectChanges();
-    }
+  toggleSeleccion(id: number): void {
+    this.rssList.update(actual => actual.map(rss =>
+      rss.id === id ? { ...rss, seleccionado: !rss.seleccionado } : rss
+    ));
   }
 
   guardarSeleccion(): void {
     if (!this.userId) return;
-
-    const idsSeleccionados = this.rssList
+    const idsSeleccionados = this.rssList()
       .filter(r => r.seleccionado)
       .map(r => r.id);
-
     this.userService.setUserRss(this.userId, idsSeleccionados).subscribe({
-      next: () => {
-        this.router.navigate(['/main']);
-      },
-      error: (err) => {
-        console.error(err);
-      }
+      next: () => this.router.navigate(['/main']),
+      error: (err) => console.error(err)
     });
   }
 }
