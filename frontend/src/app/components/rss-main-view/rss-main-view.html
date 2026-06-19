@@ -8,8 +8,28 @@
         <h2>{{ medioNombre() }}</h2>
         <p class="news-count">{{ noticias().length }} noticias disponibles</p>
       </div>
+      <button
+        class="btn-suscribir"
+        [class.suscrito]="suscrito()"
+        [disabled]="guardando()"
+        (click)="toggleSuscripcion()"
+      >
+        @if (guardando()) {
+          <span class="spinner-mini"></span>
+        } @else if (suscrito()) {
+          ✓ Suscrito
+        } @else {
+          + Seguir
+        }
+      </button>
     </div>
   </header>
+
+  @if (nuevasNoticias().length > 0) {
+    <div class="refresh-banner" (click)="inyectarNuevosPosts()">
+      ↑ {{ nuevasNoticias().length }} nueva{{ nuevasNoticias().length === 1 ? '' : 's' }} noticia{{ nuevasNoticias().length === 1 ? '' : 's' }}
+    </div>
+  }
 
   @if (loading()) {
     <div class="loading-box">
