@@ -2,10 +2,13 @@
   <div class="suggested-rss">
     <h3>Sugerencias</h3>
     <ul>
-      @for (rss of sugeridos; track rss.id) {
-        <li [routerLink]="['/main/rss-view', rss.medio]" class="clickable-item">
-          <img [src]="rss.imagen" class="mini-logo" alt="Logo del medio">
+      @for (rss of sugeridos(); track rss.id; let i = $index) {
+        <li class="clickable-item" [class.entrando]="rss.visible" [routerLink]="['/main/rss-view', rss.medio]">
+          <img [src]="rss.imagen" class="mini-logo" [alt]="rss.medio">
           <span class="medio-tag">{{ rss.medio }}</span>
+          <button class="btn-suscribir" (click)="$event.stopPropagation(); suscribir(rss, i)" aria-label="Suscribirse">
+            +
+          </button>
         </li>
       } @empty {
         <li class="empty-state">Estás suscrito a todos los medios disponibles.</li>
@@ -16,9 +19,12 @@
   <div class="who-is-matter">
     <h3>Te puede interesar</h3>
     <ul>
-      @for (noticia of noticiasAzar; track noticia.link) {
+      @for (noticia of noticiasAzar(); track noticia.link) {
         <li>
-          <a [href]="noticia.link" target="_blank" class="azar-link">{{ noticia.titular }}</a>
+          <a [href]="noticia.link" target="_blank" class="azar-link">
+            {{ noticia.titular }}
+            <span class="azar-medio">{{ noticia.medio }}</span>
+          </a>
         </li>
       }
     </ul>

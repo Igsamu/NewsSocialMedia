@@ -21,10 +21,18 @@ export class RssMainView implements OnInit, OnDestroy {
   noticias = signal<any[]>([]);
   loading = signal(true);
   nuevasNoticias = signal<any[]>([]);
+  suscrito = signal(false);
+  guardando = signal(false);
+
   private intervalId: any;
+  private fuenteActual: any = null;
+  private usuarioRssIds = new Set<number>();
+  private userId: number | null = null;
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      const idStr = localStorage.getItem('usuario_id');
+      this.userId = idStr ? Number(idStr) : null;
       this.route.params.subscribe(params => {
         this.medioNombre.set(params['medio']);
         this.nuevasNoticias.set([]);
@@ -48,7 +56,19 @@ export class RssMainView implements OnInit, OnDestroy {
         const lista = fuentes.rss || fuentes;
         const fuente = lista.find((f: any) => f.medio === this.medioNombre());
         if (fuente) {
+          this.fuenteActual = fuente;
           this.medioLogo.set(fuente.imagen);
+
+          if (esCargaInicial && this.userId) {
+            this.userService.getUserRss(this.userId).subscribe({
+              next: (res: any) => {
+                const usuarioRss = res.rss || res || [];
+                this.usuarioRssIds = new Set(usuarioRss.map((r: any) => r.id));
+                this.suscrito.set(this.usuarioRssIds.has(fuente.id));
+              }
+            });
+          }
+
           this.userService.getFeedContent(fuente.link).subscribe({
             next: (xml: string) => {
               const noticias = ordenarPorFecha(
@@ -71,6 +91,33 @@ export class RssMainView implements OnInit, OnDestroy {
         }
       },
       error: () => { if (esCargaInicial) this.loading.set(false); }
+    });
+  }
+
+  toggleSuscripcion(): void {
+    if (!this.userId || !this.fuenteActual || this.guardando()) return;
+    this.guardando.set(true);
+
+    if (this.suscrito()) {
+      this.usuarioRssIds.delete(this.fuenteActual.id);
+    } else {
+      this.usuarioRssIds.add(this.fuenteActual.id);
+    }
+
+    const ids = Array.from(this.usuarioRssIds);
+    this.userService.setUserRss(this.userId, ids).subscribe({
+      next: () => {
+        this.suscrito.set(!this.suscrito());
+        this.guardando.set(false);
+      },
+      error: () => {
+        if (this.suscrito()) {
+          this.usuarioRssIds.add(this.fuenteActual.id);
+        } else {
+          this.usuarioRssIds.delete(this.fuenteActual.id);
+        }
+        this.guardando.set(false);
+      }
     });
   }
 
