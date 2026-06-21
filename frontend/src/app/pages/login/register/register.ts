@@ -181,8 +181,14 @@ export class Register implements OnDestroy {
     return password === confirmPassword;
   }
 
-  isValidDate(dateString: string): boolean {
+  esAnteriorA1900(dateString: string): boolean {
     if (!dateString) return false;
+    const birthDate = new Date(dateString);
+    return birthDate.getFullYear() < 1900;
+  }
+
+  isValidDate(dateString: string): boolean {
+    if (!dateString || this.esAnteriorA1900(dateString)) return false;
     const today = new Date();
     const birthDate = new Date(dateString);
     if (birthDate > today) return false;

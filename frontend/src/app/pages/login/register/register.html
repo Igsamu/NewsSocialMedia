@@ -65,9 +65,13 @@
 
         <div class="input-group">
           <label for="fechaNacimiento">Fecha de nacimiento</label>
-          <input type="date" id="fechaNacimiento" name="fechaNacimiento" [(ngModel)]="fechaNacimiento">
-          @if (fechaNacimiento && !isValidDate(fechaNacimiento)) {
-            <span role="alert" class="field-error">Debes ser mayor de 16 años</span>
+          <input type="date" id="fechaNacimiento" name="fechaNacimiento" [(ngModel)]="fechaNacimiento" min="1900-01-01">
+          @if (fechaNacimiento) {
+            @if (esAnteriorA1900(fechaNacimiento)) {
+              <span role="alert" class="field-error">El año mínimo permitido es 1900</span>
+            } @else if (!isValidDate(fechaNacimiento)) {
+              <span role="alert" class="field-error">Debes ser mayor de 16 años</span>
+            }
           }
         </div>
 

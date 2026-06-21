@@ -1,4 +1,20 @@
 <div id="login-container">
+
+  @if (mostrarAviso()) {
+    <div class="aviso-overlay">
+      <div class="aviso-box">
+        <span class="aviso-icon">⚠</span>
+        <h3>Versión de prueba</h3>
+        <p>
+          Esta web está en fase de desarrollo. Es posible que encuentres algún error puntual,
+          y la conexión con el servidor puede tardar unos segundos en cargar, especialmente
+          tras un período de inactividad.
+        </p>
+        <button class="btn-aviso" (click)="cerrarAviso()">Entendido</button>
+      </div>
+    </div>
+  }
+
   <header class="mobile-header">
     <div class="header-logo-wrapper">
       <h1 class="brand-text">Trenx</h1>

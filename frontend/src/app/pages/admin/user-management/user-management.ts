@@ -1,7 +1,8 @@
-import { Component, OnInit, ChangeDetectorRef, signal, computed } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../utils/services/admin.service';
+import { DialogService } from '../../../utils/services/dialog.service';
 
 @Component({
   selector: 'app-user-management',
@@ -11,6 +12,8 @@ import { AdminService } from '../../../utils/services/admin.service';
   styleUrl: './user-management.css',
 })
 export class UserManagement implements OnInit {
+  private readonly dialogService = inject(DialogService);
+
   usuarios = signal<any[]>([]);
   busqueda = signal('');
   loading = false;
@@ -51,8 +54,15 @@ export class UserManagement implements OnInit {
     });
   }
 
-  borrarUsuario(id: number): void {
-    if (confirm('¿Estás seguro de que deseas eliminar permanentemente este usuario?')) {
+  async borrarUsuario(id: number): Promise<void> {
+    const confirmado = await this.dialogService.confirm({
+      titulo: 'Eliminar usuario',
+      mensaje: '¿Estás seguro de que deseas eliminar permanentemente este usuario?',
+      tipo: 'danger',
+      textoConfirmar: 'Eliminar'
+    });
+
+    if (confirmado) {
       this.adminService.deleteUser(id).subscribe({
         next: () => this.cargarUsuarios(),
         error: (err) => console.error(err)
@@ -60,20 +70,35 @@ export class UserManagement implements OnInit {
     }
   }
 
-  banearUsuario(usuario: any): void {
-    alert(`El usuario ${usuario.nombre} (${usuario.nick}) ha sido suspendido del sistema.`);
+  async banearUsuario(usuario: any): Promise<void> {
+    await this.dialogService.alert({
+      titulo: 'Usuario suspendido',
+      mensaje: `El usuario ${usuario.nombre} (${usuario.nick}) ha sido suspendido del sistema.`
+    });
   }
 
-  restablecerBaseDatos(): void {
-    const confirmacion1 = confirm('¡ADVERTENCIA CRÍTICA! Esta acción eliminará a todos los usuarios del sistema excepto a los administradores. ¿Quieres continuar?');
-    if (confirmacion1) {
-      const confirmacion2 = confirm('¿Estás absolutamente seguro? Esta acción es irreversible.');
-      if (confirmacion2) {
-        this.adminService.resetDatabase().subscribe({
-          next: () => this.cargarUsuarios(),
-          error: (err) => console.error(err)
-        });
-      }
+  async restablecerBaseDatos(): Promise<void> {
+    const primeraConfirmacion = await this.dialogService.confirm({
+      titulo: 'Advertencia crítica',
+      mensaje: 'Esta acción eliminará a todos los usuarios del sistema excepto a los administradores. ¿Quieres continuar?',
+      tipo: 'danger',
+      textoConfirmar: 'Continuar'
+    });
+
+    if (!primeraConfirmacion) return;
+
+    const segundaConfirmacion = await this.dialogService.confirm({
+      titulo: 'Confirmación final',
+      mensaje: '¿Estás absolutamente seguro? Esta acción es irreversible.',
+      tipo: 'danger',
+      textoConfirmar: 'Sí, restablecer'
+    });
+
+    if (segundaConfirmacion) {
+      this.adminService.resetDatabase().subscribe({
+        next: () => this.cargarUsuarios(),
+        error: (err) => console.error(err)
+      });
     }
   }
 }
