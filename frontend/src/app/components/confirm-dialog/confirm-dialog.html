@@ -1,0 +1,18 @@
+@if (dialogService.visible()) {
+  <div class="dialog-overlay" (click)="dialogService.cancelar()">
+    <div class="dialog-box" [class.danger]="dialogService.config().tipo === 'danger'" (click)="$event.stopPropagation()">
+      <h3 class="dialog-title">{{ dialogService.config().titulo }}</h3>
+      <p class="dialog-message">{{ dialogService.config().mensaje }}</p>
+      <div class="dialog-actions">
+        @if (dialogService.config().tipo !== 'alert') {
+          <button class="btn-dialog btn-cancel" (click)="dialogService.cancelar()">
+            {{ dialogService.config().textoCancelar }}
+          </button>
+        }
+        <button class="btn-dialog btn-confirm" (click)="dialogService.aceptar()">
+          {{ dialogService.config().textoConfirmar }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

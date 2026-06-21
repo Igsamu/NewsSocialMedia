@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../utils/services/auth.service';
@@ -18,12 +18,17 @@ export class Login {
   password = '';
   errorMsg = '';
   showPassword = false;
+  mostrarAviso = signal(true);
 
   constructor(
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly userService: UserService
   ) { }
+
+  cerrarAviso(): void {
+    this.mostrarAviso.set(false);
+  }
 
   login(): void {
     this.authService.login(this.correo, this.password).subscribe({
