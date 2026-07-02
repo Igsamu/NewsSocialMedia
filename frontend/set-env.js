@@ -1,6 +1,10 @@
 const fs = require('fs');
+const path = require('path');
 
-const targetPath = './src/environments/environment.ts';
+const baseDir = fs.existsSync('./frontend') ? './frontend/' : './';
+
+const targetPath = path.join(baseDir, 'src/environments/environment.ts');
+const dirPath = path.join(baseDir, 'src/environments');
 
 const envConfigFile = `export const environment = {
   production: true,
@@ -9,8 +13,5 @@ const envConfigFile = `export const environment = {
 };
 `;
 
-// Creamos la carpeta si no existe y escribimos el archivo
-fs.mkdirSync('./src/environments', { recursive: true });
+fs.mkdirSync(dirPath, { recursive: true });
 fs.writeFileSync(targetPath, envConfigFile);
-
-console.log(`Archivo de entorno generado correctamente en ${targetPath}`);
