@@ -32,11 +32,9 @@ export class Login {
   }
 
   probar(): void {
-    // Asignamos las variables de Vercel (o vacío si no existen)
     this.correo = environment.testUser;
-    this.password = environment.passwordUser;
+    this.password = environment.testPassword;
     
-    // Solo ejecutamos el login si las variables tienen contenido
     if (this.correo && this.password) {
       this.login();
     } else {
