@@ -299,6 +299,31 @@
   transform: scale(0.98);
 }
 
+.btn-probar {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: transparent;
+  color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+.btn-probar:hover {
+  background-color: var(--accent-color);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-probar:active {
+  transform: scale(0.98);
+}
+
 .register-link {
   margin-top: 24px;
   text-align: center;
