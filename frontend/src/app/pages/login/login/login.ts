@@ -20,6 +20,7 @@ export class Login {
   errorMsg = '';
   showPassword = false;
   mostrarAviso = signal(true);
+  cargando = false; // Propiedad para controlar el estado de espera
 
   constructor(
     private readonly authService: AuthService,
@@ -32,32 +33,45 @@ export class Login {
   }
 
   probar(): void {
-    this.correo = environment.testUser;
-    this.password = environment.testPassword;
-    
-    if (this.correo && this.password) {
-      this.login();
+    // Al usar constantes locales no modificamos 'this.correo' ni 'this.password',
+    // logrando que los inputs del HTML permanezcan completamente vacíos.
+    const emailPrueba = environment.testUser;
+    const passPrueba = environment.testPassword;
+
+    if (emailPrueba && passPrueba) {
+      this.login(emailPrueba, passPrueba);
     } else {
       this.errorMsg = 'Credenciales de prueba no configuradas en el entorno.';
     }
   }
 
-  login(): void {
-    this.authService.login(this.correo, this.password).subscribe({
+  login(email: string = this.correo, pass: string = this.password): void {
+    this.errorMsg = '';
+    this.cargando = true; // Activamos el circulito de espera
+
+    this.authService.login(email, pass).subscribe({
       next: (res: any) => {
         this.userService.setUserId(res.userId);
 
         this.userService.fetchUserData(res.userId).subscribe({
           next: () => {
+            this.cargando = false;
             if (res.rol === 'admin') {
               this.router.navigate(['/admin']);
+            } else if (res.rol === 'test') {
+              this.router.navigate(['/main']);
             } else {
               this.router.navigate(['/main']);
             }
+          },
+          error: (err) => {
+            this.cargando = false; // Desactivamos si falla la carga de datos
+            this.errorMsg = err.error?.error || 'Error al obtener datos de usuario';
           }
         });
       },
       error: (err) => {
+        this.cargando = false; // Desactivamos si fallan las credenciales
         this.errorMsg = err.error?.error || 'Error de credenciales';
       }
     });
